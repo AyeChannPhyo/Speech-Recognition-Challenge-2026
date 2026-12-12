@@ -203,7 +203,7 @@ footer { margin-top: 56px; padding: 26px 0; background: var(--hero); color: var(
 <tbody>
 <tr><td><strong>K-Num Synthetic</strong></td><td>자체 구축 (템플릿 + TTS)</td><td>5 유형 × 60 = 300</td><td>edge-tts 한국어 3개 음성(SunHi, InJoon, Hyunsu) × 발화 속도 3단계</td><td>유형별 숫자 인식 능력 평가</td></tr>
 <tr><td><strong>FLEURS-Num</strong></td><td><a href="https://huggingface.co/datasets/google/fleurs" target="_blank" rel="noopener">google/fleurs</a> ko_kr dev + test</td><td>136 발화 (dev 50 + test 86)</td><td>실제 사람 낭독</td><td>자연 발화에서의 숫자 인식 평가</td></tr>
-<tr><td><strong>K-Num Recorded</strong> (별도 채점)</td><td>자체 녹음 (휴대폰 음성 메모)</td><td>5 유형 × 10 = 50</td><td>실제 사람 1명</td><td>실제 목소리에서 방법의 효과 확인 (평가 전용)</td></tr>
+<tr><td><strong>K-Num Recorded</strong> (별도 채점)</td><td>자체 녹음 (휴대폰 음성 메모)</td><td>5 유형 × 10 = 50</td><td>실제 사람 4명</td><td>실제 목소리에서 방법의 효과 확인 (평가 전용)</td></tr>
 </tbody></table></div>
 <p class="note">FLEURS-ko에서 정답 문장에 아라비아 숫자가 들어 있는 발화만 추출했습니다(연도, 단위, 수량 등). 전화번호나 계좌번호는 개인정보라서 공개 음성 데이터에 거의 없기 때문에, 이 유형은 합성 세트로 직접 구축했습니다.</p>
 <h3>K-Num Synthetic 유형</h3>
@@ -318,7 +318,7 @@ footer { margin-top: 56px; padding: 26px 0; background: var(--hero); color: var(
 <tr><td class="rank">43</td><td class="sys">whisper-tiny + K-ITN <span class="tag tag-prop">Proposed</span></td><td class="num strong">30.3</td><td class="num"><span style="color:var(--muted)">–</span></td><td class="num">22.3</td><td class="num">47.8</td><td class="num">29.4</td><td class="num">51.1</td><td class="num">55.6</td><td class="num">29.0</td></tr>
 <tr><td class="rank">44</td><td class="sys">whisper-tiny <span class="tag tag-base">Baseline</span></td><td class="num strong">30.3</td><td class="num"><span style="color:var(--muted)">–</span></td><td class="num">22.3</td><td class="num">47.8</td><td class="num">20.6</td><td class="num">51.1</td><td class="num">65.2</td><td class="num">31.6</td></tr>
 </tbody></table></div>
-<p class="note">모든 시스템은 같은 평가 데이터와 같은 채점 코드로 평가했습니다. 순위는 전체 NEM 기준이며, 같으면 DER이 낮은 순서입니다. 단위는 %입니다. <strong>녹음 NEM</strong>은 직접 녹음한 50문장(실제 목소리, 화자 1명)의 NEM으로, 순위에는 넣지 않은 별도 채점이고 주요 11개 시스템(K-ITN 포함 22개)만 돌렸습니다(–는 돌리지 않음). 1문장이 2%p입니다. 중간 발표 이후 주 지표를 표기 기준에서 값 기준으로 바꿨으며, 이전 기준은 NEM_strict로 함께 보고합니다. <span class="tag tag-ext">External</span>은 다른 팀(Hellcat)이 <a href="https://github.com/JinsooKim0118/K-NumASR/pull/1" target="_blank" rel="noopener">PR #1</a>로 제출하고 <a href="https://github.com/JinsooKim0118/K-NumASR/pull/2" target="_blank" rel="noopener">PR #2</a>로 갱신한 예측 파일을 같은 채점 코드로 다시 채점한 결과입니다.</p>
+<p class="note">모든 시스템은 같은 평가 데이터와 같은 채점 코드로 평가했습니다. 순위는 전체 NEM 기준이며, 같으면 DER이 낮은 순서입니다. 단위는 %입니다. <strong>녹음 NEM</strong>은 직접 녹음한 50문장(실제 목소리, 화자 4명)의 NEM으로, 순위에는 넣지 않은 별도 채점이고 주요 11개 시스템(K-ITN 포함 22개)만 돌렸습니다(–는 돌리지 않음). 1문장이 2%p입니다. 중간 발표 이후 주 지표를 표기 기준에서 값 기준으로 바꿨으며, 이전 기준은 NEM_strict로 함께 보고합니다. <span class="tag tag-ext">External</span>은 다른 팀(Hellcat)이 <a href="https://github.com/JinsooKim0118/K-NumASR/pull/1" target="_blank" rel="noopener">PR #1</a>로 제출하고 <a href="https://github.com/JinsooKim0118/K-NumASR/pull/2" target="_blank" rel="noopener">PR #2</a>로 갱신한 예측 파일을 같은 채점 코드로 다시 채점한 결과입니다.</p>
 <h3>Key Findings</h3>
 <div class="grid3">
 <div class="method"><div class="head">표기 차이가 오답의 절반 이상</div><p>표기 기준(NEM_strict)으로 오답이던 발화 중 large-v3-turbo는 140개 중 98개, large-v3는 154개 중 113개가 값으로는 정답이었습니다. 금액을 <code>6,700만 원</code>처럼 쓰거나 FLEURS 문장의 숫자를 <code>팔십 킬로미터</code>처럼 한글로 쓴 경우가 대부분입니다. 값 기준으로 보면 large-v3의 NEM은 64.7%가 아니라 90.6%입니다.</p></div>
