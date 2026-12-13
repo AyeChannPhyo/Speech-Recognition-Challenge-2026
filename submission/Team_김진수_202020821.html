@@ -103,6 +103,35 @@ code { background: #eef1f7; color: #1c2a52; padding: 1px 6px; border-radius: 5px
 .link .d { font-size: 14px; color: var(--muted); }
 ol.refs li { margin-bottom: 6px; }
 footer { margin-top: 56px; padding: 26px 0; background: var(--hero); color: var(--hero-muted); font-size: 14px; }
+.fb { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+.fb .q { font-size: 14px; color: var(--muted); }
+.fb .a { font-weight: 700; margin-top: 4px; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 14px; }
+.fig { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.fig h4 { margin: 0 0 2px; font-size: 17px; }
+.fig .cap { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.hb { display: grid; grid-template-columns: 112px 1fr; gap: 4px 10px; align-items: center; font-size: 14px; }
+.hb .lab { color: var(--ink); text-align: right; line-height: 1.3; }
+.hb .track { position: relative; height: 22px; }
+.hb .bar { position: absolute; left: 0; top: 2px; height: 18px; border-radius: 0 4px 4px 0; background: #8b94a8; }
+.hb .bar.hi { background: #2a6fdb; }
+.hb .val { position: absolute; top: 0; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; padding-left: 6px; }
+.hb .grp { grid-column: 1 / -1; font-weight: 700; font-size: 14px; margin-top: 8px; }
+.dp { display: grid; grid-template-columns: 84px 1fr 132px; gap: 2px 10px; align-items: center; font-size: 14px; }
+.dp .lab { text-align: right; }
+.dp .track { position: relative; height: 26px; border-left: 1px solid var(--line); }
+.dp .track::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; border-top: 1px solid var(--line); }
+.dp .dot { position: absolute; top: 7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--card); }
+.dp .nums { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.dp .axis { grid-column: 2; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.dp .sep { grid-column: 1 / -1; border-top: 1px dashed var(--line); margin: 4px 0; }
+.c0 { background: #8b94a8; } .c1 { background: #2a6fdb; } .c2 { background: #d98200; }
+.dp .dot.c0 { top: 3px; } .dp .dot.c2 { top: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.next { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.next .n { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 1px 8px; }
+@media (max-width: 640px) { .dp { grid-template-columns: 64px 1fr; } .dp .nums { display: none; } .hb { grid-template-columns: 96px 1fr; } }
 @media (max-width: 640px) { .arrow { display: none; } .card { padding: 18px; } }
 </style>
 </head>
@@ -134,8 +163,10 @@ footer { margin-top: 56px; padding: 26px 0; background: var(--hero); color: var(
 <a href="#dataset">4 Dataset</a>
 <a href="#evaluation">5 Evaluation Setup</a>
 <a href="#leaderboard">6 Leaderboard</a>
+<a href="#figures">6.1 핵심 결과</a>
 <a href="#examples">7 Error Analysis</a>
-<a href="#references">8 Code &amp; References</a>
+<a href="#next">8 남은 과제</a>
+<a href="#references">9 Code &amp; References</a>
 </div></nav>
 
 <main class="wrap">
@@ -155,6 +186,13 @@ footer { margin-top: 56px; padding: 26px 0; background: var(--hero); color: var(
 <div class="cmp"><div class="who">모델 C</div><div class="out">삼삼공일 이이 오칠팔구</div><span class="tag tag-ok">값은 맞음 · NEM 정답</span> <span class="tag tag-bad">NEM_strict 오답</span></div>
 </div>
 <p class="note">모델 B는 CER로는 거의 만점이지만 송금은 실패합니다. 모델 C는 계좌번호를 정확히 들었고 한글로 썼을 뿐입니다. 송금 성공을 가르는 것은 값이므로 주 지표 NEM은 C를 정답으로 보고, 아라비아 숫자 표기가 아니라는 점은 NEM_strict에서 따로 드러납니다. K-NumASR은 “잘못 들은 오류”와 “표기만 다른 출력”을 구분합니다.</p>
+<h3>중간 발표 피드백과 반영한 내용</h3>
+<div class="fb">
+<div class="cmp"><div class="q">“<code>67,000,000원</code>과 <code>6,700만 원</code>은 같은 값인데 오답이다”</div><div class="a">→ 숫자의 값으로 채점 (주 지표 NEM). 표기 기준은 NEM_strict로 함께 보고</div></div>
+<div class="cmp"><div class="q">“Whisper 말고 다른 모델도 비교하면 좋겠다”</div><div class="a">→ Qwen3-ASR, SenseVoice, Omnilingual ASR, SeamlessM4T 등 4계열 6개 모델 추가</div></div>
+<div class="cmp"><div class="q">“규칙 누적은 K-ITN에는 맞지만 LLM 프롬프트에는 맞지 않는다”</div><div class="a">→ Qwen3-ASR에서 확인: 프롬프트 유도 87.8 → 83.0, 출력은 두고 K-ITN만 붙이면 88.8</div></div>
+<div class="cmp"><div class="q">추가로 한 것</div><div class="a">→ 숫자 발화로 Whisper 학습(NumFT v1·v2), 실제 목소리 50문장 녹음 세트</div></div>
+</div>
 </section>
 
 <section id="pipeline">
@@ -319,6 +357,23 @@ footer { margin-top: 56px; padding: 26px 0; background: var(--hero); color: var(
 <tr><td class="rank">44</td><td class="sys">whisper-tiny <span class="tag tag-base">Baseline</span></td><td class="num strong">30.3</td><td class="num"><span style="color:var(--muted)">–</span></td><td class="num">22.3</td><td class="num">47.8</td><td class="num">20.6</td><td class="num">51.1</td><td class="num">65.2</td><td class="num">31.6</td></tr>
 </tbody></table></div>
 <p class="note">모든 시스템은 같은 평가 데이터와 같은 채점 코드로 평가했습니다. 순위는 전체 NEM 기준이며, 같으면 DER이 낮은 순서입니다. 단위는 %입니다. <strong>녹음 NEM</strong>은 직접 녹음한 50문장(실제 목소리, 화자 4명)의 NEM으로, 순위에는 넣지 않은 별도 채점이고 주요 11개 시스템(K-ITN 포함 22개)만 돌렸습니다(–는 돌리지 않음). 1문장이 2%p입니다. 중간 발표 이후 주 지표를 표기 기준에서 값 기준으로 바꿨으며, 이전 기준은 NEM_strict로 함께 보고합니다. <span class="tag tag-ext">External</span>은 다른 팀(Hellcat)이 <a href="https://github.com/JinsooKim0118/K-NumASR/pull/1" target="_blank" rel="noopener">PR #1</a>로 제출하고 <a href="https://github.com/JinsooKim0118/K-NumASR/pull/2" target="_blank" rel="noopener">PR #2</a>로 갱신한 예측 파일을 같은 채점 코드로 다시 채점한 결과입니다.</p>
+<h3 id="figures">핵심 결과</h3>
+<div class="figs">
+<div class="fig"><h4>규칙을 고쳐도 잘못 들은 숫자는 남는다</h4><p class="cap">whisper-large-v3-turbo, 평가 세트 436발화 중 오답 수. 중간 발표 K-ITN은 그때 커밋(<code>a913064</code>)의 규칙입니다.</p><div class="hb"><div class="grp">표기 기준 오답 (NEM_strict)</div><div class="lab">K-ITN 없음</div><div class="track" title="K-ITN 없음: 140개"><div class="bar" style="width:82.0%"></div><span class="val" style="left:82.0%">140개</span></div><div class="lab">중간 발표 K-ITN</div><div class="track" title="중간 발표 K-ITN: 73개"><div class="bar" style="width:42.8%"></div><span class="val" style="left:42.8%">73개</span></div><div class="lab">수정한 K-ITN</div><div class="track" title="수정한 K-ITN: 71개"><div class="bar" style="width:41.6%"></div><span class="val" style="left:41.6%">71개</span></div><div class="grp">값 기준 오답 (NEM) · 잘못 들은 숫자</div><div class="lab">K-ITN 없음</div><div class="track" title="K-ITN 없음: 42개"><div class="bar" style="width:24.6%"></div><span class="val" style="left:24.6%">42개</span></div><div class="lab">중간 발표 K-ITN</div><div class="track" title="중간 발표 K-ITN: 45개 (맞던 값 3개를 망가뜨림)"><div class="bar" style="width:26.4%"></div><span class="val" style="left:26.4%">45개</span></div><div class="lab">수정한 K-ITN</div><div class="track" title="수정한 K-ITN: 42개"><div class="bar" style="width:24.6%"></div><span class="val" style="left:24.6%">42개</span></div><div class="lab">NumFT v1</div><div class="track" title="NumFT v1: 21개 (학습으로 절반)"><div class="bar hi" style="width:12.3%"></div><span class="val" style="left:12.3%">21개</span></div></div>
+<p class="note">K-ITN은 표기 오답을 절반으로 줄이지만 값 오답은 그대로입니다. <code>5881</code>을 <code>588</code>로 들으면 빠진 숫자를 글자만 보고는 알 수 없습니다. 숫자 발화로 학습한 NumFT가 값 오답을 42개에서 21개로 줄였습니다.</p></div>
+<div class="fig"><h4>NumFT: 번호는 오르고, v2는 실제 음성에서 내렸다</h4><p class="cap">whisper-large-v3-turbo 유형별 NEM(%). 위 5개는 합성 음성, 아래 2개는 실제 사람 음성입니다. 숫자는 학습 전 · v1 · v2.</p><div class="legend"><span><i class="c0"></i>학습 전 turbo</span><span><i class="c1"></i>NumFT v1</span><span><i class="c2"></i>NumFT v2</span></div><div class="dp"><div class="lab">전화번호</div><div class="track"><span class="dot c0" style="left:20.7%" title="전화번호 · 학습 전: 68.3"></span><span class="dot c1" style="left:87.5%" title="전화번호 · NumFT v1: 95.0"></span><span class="dot c2" style="left:91.8%" title="전화번호 · NumFT v2: 96.7"></span></div><div class="nums">68.3 · 95.0 · 96.7</div><div class="lab">계좌번호</div><div class="track"><span class="dot c0" style="left:37.5%" title="계좌번호 · 학습 전: 75.0"></span><span class="dot c1" style="left:54.3%" title="계좌번호 · NumFT v1: 81.7"></span><span class="dot c2" style="left:70.7%" title="계좌번호 · NumFT v2: 88.3"></span></div><div class="nums">75.0 · 81.7 · 88.3</div><div class="lab">금액</div><div class="track"><span class="dot c0" style="left:95.7%" title="금액 · 학습 전: 98.3"></span><span class="dot c1" style="left:95.7%" title="금액 · NumFT v1: 98.3"></span><span class="dot c2" style="left:100.0%" title="금액 · NumFT v2: 100.0"></span></div><div class="nums">98.3 · 98.3 · 100.0</div><div class="lab">날짜·시간</div><div class="track"><span class="dot c0" style="left:95.7%" title="날짜·시간 · 학습 전: 98.3"></span><span class="dot c1" style="left:100.0%" title="날짜·시간 · NumFT v1: 100.0"></span><span class="dot c2" style="left:100.0%" title="날짜·시간 · NumFT v2: 100.0"></span></div><div class="nums">98.3 · 100.0 · 100.0</div><div class="lab">고유어 수량</div><div class="track"><span class="dot c0" style="left:100.0%" title="고유어 수량 · 학습 전: 100.0"></span><span class="dot c1" style="left:100.0%" title="고유어 수량 · NumFT v1: 100.0"></span><span class="dot c2" style="left:100.0%" title="고유어 수량 · NumFT v2: 100.0"></span></div><div class="nums">100.0 · 100.0 · 100.0</div><div class="sep"></div><div class="lab">FLEURS</div><div class="track"><span class="dot c0" style="left:89.0%" title="FLEURS · 학습 전: 95.6"></span><span class="dot c1" style="left:89.0%" title="FLEURS · NumFT v1: 95.6"></span><span class="dot c2" style="left:83.5%" title="FLEURS · NumFT v2: 93.4"></span></div><div class="nums">95.6 · 95.6 · 93.4</div><div class="lab">직접 녹음</div><div class="track"><span class="dot c0" style="left:70.0%" title="직접 녹음 · 학습 전: 88.0"></span><span class="dot c1" style="left:90.0%" title="직접 녹음 · NumFT v1: 96.0"></span><span class="dot c2" style="left:70.0%" title="직접 녹음 · NumFT v2: 88.0"></span></div><div class="nums">88.0 · 96.0 · 88.0</div><div class="axis"><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div></div>
+<p class="note">v1은 전화번호를 68.3 → 95.0으로 올리면서 FLEURS를 지켰습니다. v2는 번호를 더 올렸지만 FLEURS와 직접 녹음에서 내려갔습니다. 녹음은 1문장이 2%p인 50문장 세트입니다.</p></div>
+</div>
+<h3>v2를 세 번 학습해 보니</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>whisper-large-v3-turbo</th><th>평가 NEM ↑</th><th>dev NEM ↑</th><th>합성</th><th>FLEURS</th><th>전화번호</th><th>계좌번호</th><th>직접 녹음</th></tr></thead>
+<tbody>
+<tr><td class="sys"><strong>NumFT v1</strong></td><td class="num">95.2</td><td class="num">94.7</td><td class="num">95.0</td><td class="num"><strong>95.6</strong></td><td class="num">95.0</td><td class="num">81.7</td><td class="num"><strong>96.0</strong></td></tr>
+<tr><td class="sys">NumFT v2 · 1차</td><td class="num">95.6</td><td class="num">95.6</td><td class="num">97.0</td><td class="num">92.6</td><td class="num">98.3</td><td class="num">88.3</td><td class="num"><span style="color:var(--muted)">–</span></td></tr>
+<tr><td class="sys">NumFT v2 · 2차</td><td class="num">96.3</td><td class="num">93.8</td><td class="num">96.7</td><td class="num">95.6</td><td class="num">98.3</td><td class="num">86.7</td><td class="num"><span style="color:var(--muted)">–</span></td></tr>
+<tr><td class="sys">NumFT v2 · 3차 (리더보드)</td><td class="num">95.9</td><td class="num">92.7</td><td class="num">97.0</td><td class="num">93.4</td><td class="num">96.7</td><td class="num">88.3</td><td class="num">88.0</td></tr>
+</tbody></table></div>
+<p class="note">같은 데이터·설정·seed로 세 번 학습했습니다. 평가 NEM은 세 번 모두 v1보다 조금 높지만 dev NEM은 두 번 v1보다 낮아, 학습마다 흔들리는 폭 안에서는 v2가 낫다고 말할 수 없습니다. 세 번 모두 같았던 것은 합성 세트는 오르고 FLEURS는 v1보다 높아지지 않았다는 점입니다. v2는 합성 문장을 늘려 학습 데이터에서 실제 음성(FLEURS 1,119개) 비중이 27%에서 20%로 줄었습니다.</p>
 <h3>Key Findings</h3>
 <div class="grid3">
 <div class="method"><div class="head">표기 차이가 오답의 절반 이상</div><p>표기 기준(NEM_strict)으로 오답이던 발화 중 large-v3-turbo는 140개 중 98개, large-v3는 154개 중 113개가 값으로는 정답이었습니다. 금액을 <code>6,700만 원</code>처럼 쓰거나 FLEURS 문장의 숫자를 <code>팔십 킬로미터</code>처럼 한글로 쓴 경우가 대부분입니다. 값 기준으로 보면 large-v3의 NEM은 64.7%가 아니라 90.6%입니다.</p></div>
@@ -392,21 +447,42 @@ footer { margin-top: 56px; padding: 26px 0; background: var(--hero); color: var(
 <section id="examples">
 <div class="sec-no">07 · ANALYSIS</div>
 <h2>Error Analysis</h2>
-<p class="note" style="margin-top:0">Baseline: whisper-large-v3-turbo</p>
+<p class="note" style="margin-top:0">합성 음성 · Baseline: whisper-large-v3-turbo</p>
 <div class="table-wrap"><table>
-<thead><tr><th>유형</th><th>정답</th><th>Baseline 출력</th><th>+ K-ITN</th></tr></thead>
+<thead><tr><th>유형</th><th>정답</th><th>Baseline 출력</th><th>+ K-ITN</th><th>NumFT v1 출력</th></tr></thead>
 <tbody>
-<tr><td>전화번호</td><td>수빈 씨 번호가 010-5881-3998 맞나요?</td><td>수빈 씨 번호가 010-588-3998 맞나요? <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>수빈 씨 번호가 010-588-3998 맞나요? <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td></tr>
-<tr><td>계좌번호</td><td>계좌번호는 우리은행 8556-898-329822입니다.</td><td>계좌번호는 우리은행 8556-898-32982입니다. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>계좌번호는 우리은행 8556-898-32982입니다. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td></tr>
-<tr><td>금액</td><td>결제하실 금액은 67,000,000원입니다.</td><td>결제하실 금액은 6,700만 원입니다. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-bad">strict ✗</span></td><td>결제하실 금액은 67000000원입니다. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-ok">strict ✓</span></td></tr>
-<tr><td>날짜·시간</td><td>2030년 3월 11일에 만나요.</td><td>2030년 3월 10일 이래 만나요. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>2030년 3월 10일 이래 만나요. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td></tr>
-<tr><td>고유어 수량</td><td>의자 15개를 샀어요.</td><td>의자 열다섯 개를 샀어요. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-bad">strict ✗</span></td><td>의자 15개를 샀어요. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-ok">strict ✓</span></td></tr>
+<tr><td>전화번호</td><td>수빈 씨 번호가 010-5881-3998 맞나요?</td><td>수빈 씨 번호가 010-588-3998 맞나요? <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>수빈 씨 번호가 010-588-3998 맞나요? <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>수빈 씨 번호가 010-5881-3998 맞나요? <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-ok">strict ✓</span></td></tr>
+<tr><td>계좌번호</td><td>계좌번호는 우리은행 8556-898-329822입니다.</td><td>계좌번호는 우리은행 8556-898-32982입니다. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>계좌번호는 우리은행 8556-898-32982입니다. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>계좌번호는 우리은행 8556-898-32982입니다. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td></tr>
+<tr><td>금액</td><td>결제하실 금액은 67,000,000원입니다.</td><td>결제하실 금액은 6,700만 원입니다. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-bad">strict ✗</span></td><td>결제하실 금액은 67000000원입니다. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-ok">strict ✓</span></td><td>결제하실 금액은 6,700,000원입니다. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td></tr>
+<tr><td>날짜·시간</td><td>2030년 3월 11일에 만나요.</td><td>2030년 3월 10일 이래 만나요. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>2030년 3월 10일 이래 만나요. <span class="tag tag-bad">NEM ✗</span> <span class="tag tag-bad">strict ✗</span></td><td>2030년 3월 11일에 만나요. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-ok">strict ✓</span></td></tr>
+<tr><td>고유어 수량</td><td>의자 15개를 샀어요.</td><td>의자 열다섯 개를 샀어요. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-bad">strict ✗</span></td><td>의자 15개를 샀어요. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-ok">strict ✓</span></td><td>의자 15개를 샀어요. <span class="tag tag-ok">NEM ✓</span> <span class="tag tag-ok">strict ✓</span></td></tr>
 </tbody></table></div>
-<p class="note">금액과 고유어 수량은 Baseline도 값은 맞혔고(NEM ✓) 표기만 달랐습니다(strict ✗). K-ITN은 이 표기를 고칩니다. 전화번호·계좌번호·날짜는 숫자를 잘못 들은 오류라 K-ITN으로도 고칠 수 없습니다.</p>
+<p class="note">금액과 고유어 수량은 Baseline도 값은 맞혔고(NEM ✓) 표기만 달랐습니다(strict ✗). K-ITN은 이 표기를 고칩니다. 전화번호·계좌번호·날짜는 숫자를 잘못 들은 오류라 K-ITN으로도 고칠 수 없습니다. NumFT v1은 전화번호와 날짜를 바로 들었지만, 같은 숫자가 이어지는 계좌번호 끝자리(<code>329822 → 32982</code>)는 여전히 놓쳤고 금액은 오히려 <code>6,700,000원</code>으로 틀렸습니다. 학습 후 남은 오류의 절반 이상이 이렇게 같은 숫자가 이어지는 자리입니다(dev 세트 분석).</p>
+<h3>직접 녹음한 목소리 (평가 전용 50문장 중 4문장)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>정답</th><th>turbo</th><th>turbo + K-ITN</th><th>NumFT v1</th><th>NumFT v2</th></tr></thead>
+<tbody>
+<tr><td>학원 원장님 연락처는 010-6093-2748입니다.</td><td>0106093748 <span class="tag tag-bad">NEM ✗</span></td><td>0106093748 <span class="tag tag-bad">NEM ✗</span></td><td>010-6093-2748 <span class="tag tag-ok">NEM ✓</span></td><td>010-6093-2748 <span class="tag tag-ok">NEM ✓</span></td></tr>
+<tr><td>전세 보증금이 250,000,000원이래.</td><td>이역 오천만원 <span class="tag tag-bad">NEM ✗</span></td><td>이역 50000000원 <span class="tag tag-bad">NEM ✗</span></td><td>250,000,000원 <span class="tag tag-ok">NEM ✓</span></td><td>250,000,000원 <span class="tag tag-ok">NEM ✓</span></td></tr>
+<tr><td>엄마 생신이 6월 9일이야.</td><td>유월 구일이야 <span class="tag tag-ok">NEM ✓</span></td><td>6월 912야 <span class="tag tag-bad">NEM ✗</span></td><td>6월 9일이야 <span class="tag tag-ok">NEM ✓</span></td><td>6월 9일이야 <span class="tag tag-ok">NEM ✓</span></td></tr>
+<tr><td>부산 사무실 번호는 051-628-4097로 바뀌었어요.</td><td>0516284097 <span class="tag tag-ok">NEM ✓</span></td><td>0516284097 <span class="tag tag-ok">NEM ✓</span></td><td>051-628-4097 <span class="tag tag-ok">NEM ✓</span></td><td>0551-628-4097 <span class="tag tag-bad">NEM ✗</span></td></tr>
+</tbody></table></div>
+<p class="note">숫자 부분만 옮겼습니다. 휴대폰 음성 메모로 4명이 나눠 읽은 녹음으로, 학습이나 설정 선택에는 쓰지 않았습니다. 셋째 줄은 K-ITN이 조사 <code>이</code>를 숫자 2로 바꾼 경우이고(평가 전용 세트라 규칙은 고치지 않았습니다), 넷째 줄은 v2가 숫자를 하나 더 쓴 경우입니다. 녹음 세트에서 v2가 v1보다 더 틀린 4문장 중 3문장이 이렇게 숫자를 더 쓴 경우였습니다.</p>
+</section>
+
+<section id="next">
+<div class="sec-no">08 · NEXT</div>
+<h2>남은 과제: 실제 음성 늘리기</h2>
+<p class="note" style="margin-top:0">숫자 발화 학습으로 NEM을 90.4에서 95.2까지 올렸지만, 합성 음성만 늘린 v2는 합성 점수만 오르고 실제 음성 점수는 내려갔습니다.</p>
+<div class="next">
+<div class="method"><span class="n">1</span><div class="head" style="margin-top:6px">학습 데이터</div><p>실제 음성은 FLEURS 1,119개뿐이고 v2에서는 20%입니다. 공개 한국어 음성과 사람이 읽은 번호를 더 넣어 비중을 늘립니다.</p></div>
+<div class="method"><span class="n">2</span><div class="head" style="margin-top:6px">dev 세트</div><p>550문장이 모두 합성이라 v2의 실제 음성 하락을 미리 보지 못했습니다. 평가에 쓰지 않은 새 화자의 녹음을 dev에 넣습니다.</p></div>
+<div class="method"><span class="n">3</span><div class="head" style="margin-top:6px">녹음 평가 세트</div><p>4명이 읽은 50문장이라 1문장이 2%p입니다. 화자와 녹음 환경을 늘려 실제 음성 점수의 흔들림을 줄입니다.</p></div>
+</div>
 </section>
 
 <section id="references">
-<div class="sec-no">08 · RESOURCES</div>
+<div class="sec-no">09 · RESOURCES</div>
 <h2>Code, Dataset &amp; References</h2>
 <div class="links">
 <a class="link" href="https://github.com/JinsooKim0118/K-NumASR" target="_blank" rel="noopener"><div class="k">REPOSITORY</div><div class="v">K-NumASR ↗</div><div class="d">전체 코드, 데이터, 결과</div></a>
