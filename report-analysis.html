@@ -36,11 +36,26 @@
     .review-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--green); margin-bottom: 8px; }
     .review-meta span { font-weight: 700; }
     .review h2 { font-size: clamp(23px, 3vw, 34px); letter-spacing: -.045em; line-height: 1.28; }
-    .finding { padding: 18px 22px; background: #edf4ed; border-left: 3px solid var(--green); }
+    #reports { min-width: 0; }
     .review h3 { font-size: 14px; color: var(--green); }
-    .finding p { margin-top: 5px; font-size: 17px; line-height: 1.7; }
+    .comparison { margin: 0 0 4px; border-block: 1px solid var(--line); padding: 18px 0; }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    .table-scroll:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .comparison table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+    .comparison caption { text-align: left; font-weight: 700; font-size: 19px; line-height: 1.45; padding: 4px 0 12px; }
+    .comparison th, .comparison td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .comparison thead th { background: #e8f0e9; color: #344e43; font-size: 13px; text-align: right; min-width: 5em; }
+    .comparison thead th:first-child, .comparison tbody th { text-align: left; min-width: 8em; }
+    .comparison tbody th { font-weight: 600; }
+    .comparison td { text-align: right; }
+    .comparison tbody tr:nth-child(even) { background: #f8faf7; }
+    .basis, .source-table { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
     .notes section { display: grid; grid-template-columns: 128px minmax(0,1fr); gap: 18px; padding-block: 19px; border-bottom: 1px solid var(--line); }
     .notes p { color: #283e36; line-height: 1.8; }
+    .progress dl { margin: 0; }
+    .progress dt { font-size: 13px; font-weight: 650; color: #52645c; }
+    .progress dd { margin: 2px 0 0; color: #283e36; }
+    .progress dd + dt { margin-top: 10px; }
     .sources { display: flex; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; padding-top: 20px; }
     .sources h3 { color: var(--muted); }
     .sources div { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; }
@@ -53,8 +68,7 @@
       .team-grid a { min-height: 38px; }
       .intro { padding-block: 28px 20px; }
       .notes section { grid-template-columns: 1fr; gap: 5px; padding-block: 16px; }
-      .finding { padding: 14px 16px; }
-      .finding p { font-size: 16px; }
+      .comparison th, .comparison td { padding: 8px; }
       .mast .wrap { min-height: 58px; }
     }
     @media print {
@@ -64,7 +78,8 @@
       .intro { padding: 0 0 10px; }
       .layout { display: block; padding: 0; }
       .review { border: 0; padding: 18px 0; }
-      .notes section, .finding { break-inside: avoid; }
+      .notes section, .comparison { break-inside: avoid; }
+      .table-scroll { overflow: visible; }
     }
   </style>
 </head>
@@ -77,7 +92,7 @@
   <main class="wrap">
     <div class="intro">
       <h1>팀별 최종보고서 분석</h1>
-      <p>수치는 각 팀이 최종 제출본에서 보고한 값입니다. 중간 보고 대비 변화는 12월 이전 마지막 공개 제출본과 비교했습니다. 각 분석 아래에서 두 시점의 원문을 확인할 수 있습니다.</p>
+      <p>각 팀의 최종 발표에서 같은 조건으로 비교한 주요 지표를 발췌했습니다. ↑는 높을수록, ↓는 낮을수록 좋습니다. 중간 결과는 11월 30일 기준 수업 저장소의 공개본과 대조했으며, 과제나 시험 자료가 달라진 경우에는 무엇이 바뀌었는지 적었습니다.</p>
     </div>
     <div class="layout">
       <nav class="teams" aria-label="팀별 분석 선택">
@@ -108,13 +123,27 @@
           <div class="review-meta"><span>01팀</span><a href="submission/Team_%EB%B0%95%EC%84%B1%EC%9E%AC_202020814.html">발표 페이지 ↗</a></div>
           <h2 id="title-1">KoNet · 한국어 음성과 입 모양의 동기화</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>화자 5명의 한국어 공개 개발 영상 60편에서 KoNet은 LatentSync 1.5보다 입술과 소리의 동기화 점수(Sync-C)가 높았다. 입술을 둥글게 하는 음절과 그렇지 않은 음절 사이의 입 너비 차이는 실제 녹화의 4.8배였다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="비공개 한국어 시험 영상에서의 입술·음성 동기화">
+            <table><caption>비공개 한국어 시험 영상에서의 입술·음성 동기화</caption>
+              <thead><tr><th scope="col">모델</th><th scope="col">Sync-C ↑</th><th scope="col">Sync-D ↓</th><th scope="col">Sync-C@0 ↑</th></tr></thead>
+              <tbody><tr><th scope="row">SadTalker</th><td>6.30</td><td>6.62</td><td>5.15</td></tr><tr><th scope="row">VideoReTalking</th><td>5.99</td><td>7.10</td><td>2.27</td></tr><tr><th scope="row">LatentSync 1.5</th><td>5.83</td><td>6.75</td><td>5.83</td></tr><tr><th scope="row">Ditto (기준 모델)</th><td>4.95</td><td>7.99</td><td>4.88</td></tr><tr><th scope="row">KoNet (주최 측 참고값)</th><td>6.34</td><td>6.93</td><td>6.34</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">최종 제출 HTML에 보존된 12월 11일 비공개 시험 집계. 개발에 사용하지 않은 한국어 화자 5명의 영상 60편을 같은 SyncNet으로 채점했다. Sync-C와 Sync-D는 최적 시간차, @0은 시간차 없이 계산한 점수다. 주최 측 KoNet은 공식 순위에서 제외하며, 표는 일부 모델을 발췌했다.</p>
+          <p class="source-table"><a href="submission/Team_%EB%B0%95%EC%84%B1%EC%9E%AC_202020814.html#leaderboard">발표 원문 · 리더보드 · 비공개 Test (공식 순위)</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>동기화 점수와 입 모양을 함께 측정해 소리와 박자가 맞아도 입술 움직임은 과장될 수 있음을 보여 준다. 실제 녹화에서도 화자 5명 중 2명은 모음 간 차이가 작아 4.8배를 한국어 화자 전체의 특성으로 해석하기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>10월에는 실제 한국어 영상에 시간차를 주고 원본·전체 미세조정·LoRA 판별 모델을 비교했다. 최종본은 사진 한 장과 음성으로 영상을 생성하는 과제로 확장하고, 별도 화자의 비공개 영상 60편을 공식 평가에 사용했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>화자별 입 너비 차이와 오차 범위를 공개하고, 이미 수집한 블라인드 자연스러움 평가와 연결해 보길 권한다. 입 움직임을 더 과장한 영상에서 실제 시청자 선호도도 낮았는지 확인할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>KoNet은 시간차를 허용하지 않아도 6.34점이지만, 공개 개발 세트의 원순·평순 모음 간 입 너비 차이는 실제의 4.8배였다. 소리와 동시에 움직이는지와 입 모양이 자연스러운지가 별개의 판단임을 보여 준다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전 제출은 화자 4명의 평가 구간 96개에서 중심 점수가 앞뒤로 120ms씩 이동한 두 점수를 모두 넘는 비율을 측정했다. 원본 StableSyncNet은 21.37%, 전체 미세조정은 22.52%, LoRA는 25.93%였다.</dd>
+            <dt>최종 변화</dt><dd>정해진 영상·음성의 정합 여부를 판별하던 과제에서 사진 한 장과 음성으로 영상을 생성하는 과제로 확장했다. 최종 Sync-C와 이전의 120ms 판별률은 뜻과 단위가 다르다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>입 너비 차이를 화자별 절대값과 구간 추정으로 제시하길 권한다. 이미 수집한 블라인드 평가에서 과장된 움직임의 영상이 실제로 낮은 선호를 받았는지도 함께 비교하면 자연스러움 해석이 선명해진다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/7dc027af637e58308f25446fb696dd4c56ef97a4/submission/Team_%EB%B0%95%EC%84%B1%EC%9E%AC_202020814.html">이전 제출 10.30 (PR #16)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/39cbebdf02d0986969b65e1323fa5c581c44a8b7/submission/Team_%EB%B0%95%EC%84%B1%EC%9E%AC_202020814.html">최종 제출 12.08 (PR #25)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EB%B0%95%EC%84%B1%EC%9E%AC_202020814.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/39cbebdf02d0986969b65e1323fa5c581c44a8b7/submission/Team_%EB%B0%95%EC%84%B1%EC%9E%AC_202020814.html">최종 제출 12.08 (PR #25)</a></div></footer>
       </article>
 
       <article class="review" id="team-02" aria-labelledby="title-2">
@@ -122,13 +151,27 @@
           <div class="review-meta"><span>02팀</span><a href="submission/Team_KYI_SIN_TUN_202322309.html">발표 페이지 ↗</a></div>
           <h2 id="title-2">Mingalar-Voice · 미얀마어 음성 합성</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>WaveGen 추가 적응 전후에 같은 인식기로 합성 음성을 받아쓴 결과, 전체 시험 문자 오류율(CER)이 21.17%에서 15.14%로 6.03%p 낮아졌다. 세 평가 출처 모두 오류율이 감소했다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="같은 인식기로 측정한 미얀마어 합성 음성의 문자 오류율">
+            <table><caption>같은 인식기로 측정한 미얀마어 합성 음성의 문자 오류율</caption>
+              <thead><tr><th scope="col">음성 출처·모델</th><th scope="col">전체 Test CER (%) ↓</th><th scope="col">FLEURS (%) ↓</th><th scope="col">MIG (%) ↓</th><th scope="col">OpenSLR (%) ↓</th></tr></thead>
+              <tbody><tr><th scope="row">원본 녹음 (참고)</th><td>9.69</td><td>9.34</td><td>25.14</td><td>0.41</td></tr><tr><th scope="row">OmniVoice Base</th><td>11.31</td><td>11.33</td><td>15.02</td><td>8.87</td></tr><tr><th scope="row">F5 Myanmar v2</th><td>14.79</td><td>18.94</td><td>12.08</td><td>7.25</td></tr><tr><th scope="row">Mingalar-Voice</th><td>15.14</td><td>17.03</td><td>14.14</td><td>11.55</td></tr><tr><th scope="row">MMS-TTS Myanmar</th><td>26.72</td><td>21.73</td><td>28.42</td><td>36.80</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">Results의 모델 비교표와 원본 녹음 참고표에서 Test 열을 발췌했다. 합성 음성을 동일한 인식기로 전사한 뒤 입력 문장과 비교한 수치다. 전체 CER는 정답 문자 수 기준으로 합산하므로 세 출처의 단순평균과 다를 수 있다.</p>
+          <p class="source-table"><a href="submission/Team_KYI_SIN_TUN_202322309.html#results">발표 원문 · Results · 공개 TTS 시스템 비교와 학습 단계별 변화</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>출처별 결과와 원본 녹음의 인식 오류율 9.69%를 함께 제시해 평가기의 한계까지 살필 수 있다. 긴 발화 후반의 반복과 발음 흐림을 자연스러움 측면에서 얼마나 줄였는지는 문자 오류율만으로 판단하기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>11월 제출본은 미얀마어 음성을 인식해 영어·한국어로 번역하는 과제였다. 최종본은 미얀마어 텍스트를 같은 언어의 음성으로 합성한다. 21.17%와 15.14%는 모두 최종 과제 안에서 측정한 값이다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>6초 미만과 6초 이상 문장을 나누고, 미얀마어 청취자가 모델명을 모르는 상태에서 발음과 자연스러움을 각각 평가하도록 한다. 후반부 반복이 나타난 문장 수도 함께 제시하면 보고된 현상을 검증할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>Mingalar-Voice는 같은 시험에서 전체 CER이 F5보다 0.35%p 높지만 FLEURS에서는 1.91%p 낮았다. 원본 녹음을 받아쓸 때조차 MIG의 오류율이 25.14%이므로 출처별 차이를 합성 품질 하나로만 설명하기 어렵다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>11월 말 공개본에 연결된 리더보드에서 Conformer CTC와 Robustness LoRA를 결합한 방식의 영어 번역 BLEU는 12.567, 한국어 번역 BLEU는 4.074였다. 데이터셋은 총 9,674개 음성 표본으로 소개했다.</dd>
+            <dt>최종 변화</dt><dd>미얀마어 음성을 영어·한국어 텍스트로 번역하던 과제를 미얀마어 텍스트를 음성으로 읽는 과제로 전환했다. 추가 적응으로 전체 Test CER이 21.17%에서 15.14%로 낮아진 것은 최종 합성 과제 내부에서의 비교다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>6초 미만과 6초 이상 발화를 나눠 미얀마어 청취자가 발음과 자연스러움을 각각 평가하도록 한다. 긴 발화 후반에서 반복이 들린 문장 수도 함께 기록하면 추가 적응이 실제로 줄인 오류를 확인할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/2771e119ddca28e5a8153573523de3e894e9c2b8/submission/Team_AYECHANPHYO_202422092.html">이전 제출 11.02 (PR #18)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/1d04e5aa8700f257470ca1b0295e324c1e16a623/submission/Team_KYI_SIN_TUN_202322309.html">최종 제출 12.11 (PR #27)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_AYECHANPHYO_202422092.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/1d04e5aa8700f257470ca1b0295e324c1e16a623/submission/Team_KYI_SIN_TUN_202322309.html">최종 제출 12.11 (PR #27)</a><a href="https://github.com/AyeChannPhyo/Speech-Recognition-Challenge/blob/21b2ee380cefe0c2f65b79ac96ed715c06195c0a/leaderboard.csv">중간 번역 리더보드 (CSV)</a></div></footer>
       </article>
 
       <article class="review" id="team-03" aria-labelledby="title-3">
@@ -136,13 +179,27 @@
           <div class="review-meta"><span>03팀</span><a href="submission/Team_%EB%B0%95%EC%9E%AC%ED%98%84_202220741.html">발표 페이지 ↗</a></div>
           <h2 id="title-3">Trust Your Ears · 한국어 전사 교정</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>음향 근거가 있는 부분을 선택적으로 교정한 결과, 공개 평가 409발화에서 정답 18,043자당 오류 146건(CER 0.8092%), 비공개 시험 1,750발화에서 74,358자당 795건(1.0692%)을 보고했다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="한국어 전사 교정 모델의 비공개 시험 결과">
+            <table><caption>한국어 전사 교정 모델의 비공개 시험 결과</caption>
+              <thead><tr><th scope="col">방식</th><th scope="col">오류 수 ↓</th><th scope="col">Micro CER (%) ↓</th><th scope="col">정상 문자 훼손률 (%) ↓</th></tr></thead>
+              <tbody><tr><th scope="row">초안 그대로 복사</th><td>5,846</td><td>7.8620</td><td>0.0000</td></tr><tr><th scope="row">Whisper · 음성만 사용</th><td>3,972</td><td>5.3417</td><td>0.8443</td></tr><tr><th scope="row">Fun-ASR MLT Nano</th><td>2,647</td><td>3.5598</td><td>2.0057</td></tr><tr><th scope="row">SenseVoiceSmall CTC</th><td>1,286</td><td>1.7295</td><td>0.5576</td></tr><tr><th scope="row">팀의 음향 기반 선택적 교정</th><td>795</td><td>1.0692</td><td>0.1470</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">비공개 시험 1,750발화, 정답 74,358자. 최종본에서 같은 발화를 평가한 13개 시스템 중 5개를 골랐다. CER는 전체 정답 문자당 오류 비율이고 정상 문자 훼손률은 초안에서 이미 맞던 부분에 생긴 손상을 보여 준다. 프로젝트의 운영자 측정 결과다.</p>
+          <p class="source-table"><a href="submission/Team_%EB%B0%95%EC%9E%AC%ED%98%84_202220741.html#baselines">발표 원문 · Leaderboard에서 Private Test를 선택해 시스템 성능 비교</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>오류 복원과 함께 원래 맞던 문자를 훼손한 비율도 보고해 교정의 부작용을 확인할 수 있다. 공개 평가에서 팀 방법의 정상 문자 훼손률은 0.1199%로, 총오류가 더 많았던 참가 모델 Hellcat의 0.0599%보다 높았다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>11월의 Gate v2c는 음성을 기준으로 초안과 Whisper 후보 중 하나를 골라 공개 평가 CER 6.036%를 기록했다. 최종본에는 같은 409발화에서 측정한 새 교정 결과와 비공개 1,750발화의 시스템별 비교표가 추가됐다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>공개 평가의 146개 오류를 숫자 표기, 고유명사, 불필요한 교정 등으로 나눠 제시하면 어떤 수정부터 손봐야 할지 판단할 수 있다. 기준 문자를 다르게 적어도 의미가 같은 사례는 별도로 집계할 만하다.</p></section>
+          <section><h3>분석 및 평가</h3><p>비공개 시험에서 팀 모델은 SenseVoiceSmall 단독보다 오류가 491건 적었고 정상 문자 훼손률도 낮았다. 초안을 그대로 복사하면 훼손률은 0이라도 전체 오류가 많다. 두 지표를 나란히 보는 것이 이 과제에 적절하다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>11월 공개 평가 409발화에서 초안·Whisper 후보를 상대 점수로 고른 Gate v2c의 CER는 6.036%, 정상 문자 훼손률은 0.450%였다. 같은 표에서 Whisper 단독 CER는 6.185%였다.</dd>
+            <dt>최종 변화</dt><dd>최종 방법은 같은 공개 409발화에서 CER 0.8092%를 기록했다. 최종본은 비교 대상을 늘려 공개 409발화와 비공개 1,750발화의 결과를 따로 제시했고, 비공개 셋에서도 교정한 문자의 손상을 집계했다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>오류가 남은 발화에서 수량, 고유명사, 불필요한 교정을 구분해 대표 사례와 건수를 공개하면 후속 개선 대상을 정할 수 있다. 같은 뜻을 다른 표기로 적은 경우도 따로 집계할 만하다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/5d8f14e541e1f4051eb498a2f188117188dbed0f/submission/Team_%EB%B0%95%EC%9E%AC%ED%98%84_202220741.html">이전 제출 11.25 (PR #22)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/28cb324e1a9cd723ea232874807d426185661807/submission/Team_%EB%B0%95%EC%9E%AC%ED%98%84_202220741.html">최종 제출 12.11 (PR #40)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EB%B0%95%EC%9E%AC%ED%98%84_202220741.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/28cb324e1a9cd723ea232874807d426185661807/submission/Team_%EB%B0%95%EC%9E%AC%ED%98%84_202220741.html">최종 제출 12.11 (PR #40)</a></div></footer>
       </article>
 
       <article class="review" id="team-04" aria-labelledby="title-4">
@@ -150,13 +207,27 @@
           <div class="review-meta"><span>04팀</span><a href="submission/Team_%EA%B9%80%EB%AF%BC%EA%B7%A0_202128675.html">발표 페이지 ↗</a></div>
           <h2 id="title-4">압축 음성의 부분 딥페이크 탐지</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>22개 단일 모델을 비교한 최종 실험에서 일곱 조건의 평균 균형 정확도는 기준 모델(MultiResoModel-Simple) 72.99%, 개선 모델(ours1l) 89.92%였다. 개선 모델은 외부 영어 자료에서 67.81%, 한국어 KoPS에서 50.63%를 기록했다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="일곱 음성 조건에서 측정한 내부·외부 균형 정확도">
+            <table><caption>일곱 음성 조건에서 측정한 내부·외부 균형 정확도</caption>
+              <thead><tr><th scope="col">모델</th><th scope="col">PartialSpoof BA (%) ↑</th><th scope="col">외부 HQ-MPSD BA (%) ↑</th><th scope="col">외부−내부 (%p)</th></tr></thead>
+              <tbody><tr><th scope="row">MultiResoModel-Simple (기준)</th><td>72.99</td><td>61.51</td><td>−11.48</td></tr><tr><th scope="row">ours1l</th><td>89.92</td><td>67.81</td><td>−22.11</td></tr><tr><th scope="row">ours56h</th><td>82.66</td><td>61.60</td><td>−21.06</td></tr><tr><th scope="row">ours1lc</th><td>87.87</td><td>61.58</td><td>−26.29</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">원음 및 코덱 6종의 평균 균형 정확도(BA). BA는 진짜 음성과 가짜 음성을 각각 올바르게 분류한 비율의 평균이다. 영어 외부 셋 HQ-MPSD는 진짜 5,000개와 부분 딥페이크 5,000개로 구성되며, 추가 학습 없이 평가했다.</p>
+          <p class="source-table"><a href="submission/Team_%EA%B9%80%EB%AF%BC%EA%B7%A0_202128675.html#conclusion">발표 원문 · Conclusion &amp; Generalization · HQ-MPSD 영어 외부 평가</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>진짜 음성을 가짜로 오인하는 경우와 가짜를 놓치는 경우를 따로 공개한 점이 중요하다. 한국어 KoPS에서 ours1l의 오탐률은 98.07%여서, 원래 평가 자료에서의 높은 점수를 그대로 일반화하기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>10월에는 기준 모델 2개를 원음과 Opus·AAC·MP3 압축에서 비교하고 정상 음성의 오탐을 확인했다. 최종본은 신경망 코덱 세 종류를 더하고, 개선 모델과 외부 영어·한국어 데이터까지 평가했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>한국어 개발 자료에서 판정 기준을 조정한 경우와 영어 개발 자료에서 정한 기준을 그대로 쓴 경우를 나눠 비교해 보길 권한다. 두 기준 모두 동일한 별도 한국어 시험 자료에서 오탐률과 미탐률을 보고해야 차이를 해석할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>ours1l은 영어 외부 셋에서도 기준 모델보다 6.30%p 높았지만, 한국어 KoPS에서는 BA 50.63%, 정상 음성 오탐률 98.07%였다. 내부 평가의 개선만으로 새로운 언어에서도 안전하게 판정한다고 보기 어렵다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전에는 네 조건(원음·Opus·AAC·MP3)에서 기준 모델을 비교했다. MP3에서 BAM의 균형 정확도는 65.57%, MultiResoModel-Simple은 60.92%였고, 두 모델 모두 가짜 음성의 98% 이상을 검출했지만 정상 음성을 자주 오인했다.</dd>
+            <dt>최종 변화</dt><dd>최종본은 신경망 코덱 세 종류를 더해 일곱 조건에서 단일 모델 22개를 비교하고, 영어 HQ-MPSD와 한국어 KoPS에서 재검증했다. 중간의 MP3 단일 조건과 최종의 일곱 조건 평균은 별개다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>한국어 개발 자료로 판정 기준을 바꾼 경우와 영어에서 정한 기준을 유지한 경우를 동일한 별도 한국어 시험셋에서 비교하면 좋다. 오탐률과 미탐률을 함께 제시해 한쪽 오류가 다른 쪽으로 옮겨갔는지도 확인할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/309134a7f812f6254550866c957a1f5ae56cce52/submission/Team_%EA%B9%80%EB%AF%BC%EA%B7%A0_202128675.html">이전 제출 10.29 (PR #10)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/8a286be415b742d5b78ffc9c33b6f4ce550e5857/submission/Team_%EA%B9%80%EB%AF%BC%EA%B7%A0_202128675.html">최종 제출 12.11 (PR #31)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EA%B9%80%EB%AF%BC%EA%B7%A0_202128675.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/8a286be415b742d5b78ffc9c33b6f4ce550e5857/submission/Team_%EA%B9%80%EB%AF%BC%EA%B7%A0_202128675.html">최종 제출 12.11 (PR #31)</a></div></footer>
       </article>
 
       <article class="review" id="team-06" aria-labelledby="title-6">
@@ -164,13 +235,27 @@
           <div class="review-meta"><span>06팀</span><a href="submission/Team_%EC%A1%B0%EC%9A%A9%EC%A4%80_202020723.html">발표 페이지 ↗</a></div>
           <h2 id="title-6">잡음 환경의 음성 인식 평가</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>한국어 합성 잡음 200발화에서 기준 모델과 1단계 모델의 문자 오류율은 각각 25.57%, 14.93%였다. 별도 녹음 17개에서는 각각 76.24%, 77.35%로 차이의 방향이 바뀌었다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="합성 잡음과 외부 녹음에서 측정한 음성 인식 오류율">
+            <table><caption>합성 잡음과 외부 녹음에서 측정한 음성 인식 오류율</caption>
+              <thead><tr><th scope="col">비교 모델</th><th scope="col">합성 CER (%) ↓</th><th scope="col">합성 WER (%) ↓</th><th scope="col">외부 CER (%) ↓</th><th scope="col">외부 WER (%) ↓</th></tr></thead>
+              <tbody><tr><th scope="row">기준 모델</th><td>25.57</td><td>52.77</td><td>76.24</td><td>100.56</td></tr><tr><th scope="row">1단계 학습 모델</th><td>14.93</td><td>31.34</td><td>77.35</td><td>96.63</td></tr><tr><th scope="row">2단계 학습 모델</th><td>미보고</td><td>미보고</td><td>80.06</td><td>102.25</td></tr><tr><th scope="row">깨끗한 음성만 학습한 대조군</th><td>21.14</td><td>40.96</td><td>114.19</td><td>132.58</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">한국어 합성 잡음 평가 200발화와 학습에 쓰지 않은 외부 녹음 17개를 구분했다. CER는 문자, WER는 단어 단위 오류율이다. 없는 글자나 단어를 추가로 출력하는 오류도 세므로 100%를 넘을 수 있다.</p>
+          <p class="source-table"><a href="submission/Team_%EC%A1%B0%EC%9A%A9%EC%A4%80_202020723.html#leaderboard">발표 원문 · 실험 결과 · 한국어 평가 표</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>같은 모델을 두 종류의 자료에서 비교해, 잡음을 합성한 낭독 음성에서의 개선이 외부 녹음에서는 재현되지 않았음을 보여 준다. 외부 녹음 17개로는 1.11%p 차이를 일반적인 성능 차이로 단정하기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>11월에는 영어 낭독 음성에 잡음을 합성해 인식 결과를 비교했다. 최종본은 영어 결과를 별도 표에 남기고 한국어 낭독 음성과 외부 녹음의 결과를 추가했다. 언어와 자료가 달라 두 시점의 점수는 직접 비교하기 어렵다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>17개 표본의 발화 길이와 기준 문자 수를 표에 덧붙이고, 같은 발화를 짝지어 다시 추출했을 때 두 모델의 오류율 차이가 얼마나 변하는지 구간으로 보고하면 결과의 불확실성을 읽기 쉽다.</p></section>
+          <section><h3>분석 및 평가</h3><p>1단계 모델은 합성 자료에서 두 오류율이 모두 낮아졌다. 외부 녹음에서는 단어 오류율이 100.56%에서 96.63%로 내려간 반면 문자 오류율은 76.24%에서 77.35%로 올랐다. 표본과 지표에 따라 결론이 달라진다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전 영어 낭독 음성 실험에서 기준 모델의 단어 오류율은 70.72%, 팀 모델은 44.23%였다. 당시 문자 오류율은 각각 38.50%, 32.42%였다.</dd>
+            <dt>최종 변화</dt><dd>영어 자료는 별도 표로 유지하고, 한국어 합성 잡음 자료와 외부 녹음에서 각각 측정한 결과를 추가했다. 언어·모델·평가 자료가 함께 달라져 영어 결과와 한국어 점수의 차이를 성능 향상 폭으로 볼 수 없다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>외부 표본 17개의 길이와 기준 문자 수를 보고하고, 동일 발화를 짝지어 다시 추출한 오류율 차이의 구간을 제시하면 1.11%p의 차이가 얼마나 불확실한지 독자가 판단할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/fe75b6a10d84befa17b750f7c7ac233db18c57f6/submission/Team_%EC%A1%B0%EC%9A%A9%EC%A4%80_202020723.html">이전 제출 11.02 (PR #19)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/cbbe034481c89ba54a715b3bdab7b8099df17290/submission/Team_%EC%A1%B0%EC%9A%A9%EC%A4%80_202020723.html">최종 제출 12.11 (PR #32)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EC%A1%B0%EC%9A%A9%EC%A4%80_202020723.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/cbbe034481c89ba54a715b3bdab7b8099df17290/submission/Team_%EC%A1%B0%EC%9A%A9%EC%A4%80_202020723.html">최종 제출 12.11 (PR #32)</a></div></footer>
       </article>
 
       <article class="review" id="team-07" aria-labelledby="title-7">
@@ -178,13 +263,27 @@
           <div class="review-meta"><span>07팀</span><a href="submission/Team_%EC%B5%9C%ED%8F%89%ED%99%94_202126857.html">발표 페이지 ↗</a></div>
           <h2 id="title-7">Ensemble Benchmark · 합주 악기 분리</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>공개 검증에서 악기마다 SCISSOR와 Tunturi 중 하나를 고른 방식의 종합 SDR은 4.065 dB였다. 합성 합주에서는 6.851 dB, 실제 합주 녹음에서는 1.279 dB로 차이가 컸다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="합성·실연 합주에서 분리 방법에 따른 SDR">
+            <table><caption>합성·실연 합주에서 분리 방법에 따른 SDR</caption>
+              <thead><tr><th scope="col">분리 방법</th><th scope="col">종합 SDR (dB) ↑</th><th scope="col">SynthSOD (dB) ↑</th><th scope="col">URMP (dB) ↑</th></tr></thead>
+              <tbody><tr><th scope="row">SCISSOR 기준 모델</th><td>3.584</td><td>5.776</td><td>1.391</td></tr><tr><th scope="row">SCISSOR 트랙 재조합</th><td>4.046</td><td>6.893</td><td>1.199</td></tr><tr><th scope="row">SCISSOR·Tunturi 출력 평균</th><td>3.626</td><td>5.858</td><td>1.395</td></tr><tr><th scope="row">악기별 SCISSOR·Tunturi 선택</th><td>4.065</td><td>6.851</td><td>1.279</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">종합 SDR은 합성 합주인 SynthSOD와 실연 합주인 URMP의 평균 SDR에 각각 50%를 부여한 값이다. 기준 모델과 트랙 재조합 모델은 모두 20,000스텝 학습했다.</p>
+          <p class="source-table"><a href="submission/Team_%EC%B5%9C%ED%8F%89%ED%99%94_202126857.html#leaderboard">발표 원문 · 모델별 SDR 점수와 실험 내용</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>합성음과 실연 녹음의 점수를 따로 제시해 어려운 조건을 파악할 수 있다. 다만 악기별 모델을 고른 자료를 다시 채점했으므로 4.065 dB는 개발 단계의 점수다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>11월 제출본에도 악기별 선택과 두 모델의 출력을 평균 낸 결과가 있었다. 최종본은 BS-RoFormer·HTDemucs 등의 실험을 추가하고, 일부 실험은 평가 자료와 집계 방식이 일치하는지 확인 중이라고 표시했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>악기별 모델 선택 규칙을 먼저 고정한 뒤, 선택에 쓰지 않은 작품에서 같은 모델들을 재평가해 실연 녹음의 악기별 SDR을 제시할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>트랙 재조합은 합성 합주에서 1.117 dB를 높였지만 실연 합주에서는 0.192 dB 낮아졌다. 악기별 선택은 검증 결과로 방법을 고른 값이어서 새 곡에서의 효과는 별도 확인이 필요하다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>12월 이전 제출본에서도 SCISSOR 기준 모델은 3.584 dB, 악기별 모델 선택은 4.065 dB였다.</dd>
+            <dt>최종 변화</dt><dd>최종본은 Strong Balanced(1.273 dB)와 BS-RoFormer(1.184 dB) 등 비교 실험을 추가했다. 악기별 선택의 최고 점수는 이전 제출본과 같다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>개발용 곡에서 악기별 모델을 정한 뒤 그대로 고정하고, 별도의 실연 합주에서 곡별 SDR 차이와 신뢰구간을 제시하면 좋다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/fe215f3024753895b6696ad7fc76a858c8623b76/submission/Team_%EC%B5%9C%ED%8F%89%ED%99%94_202126857.html">이전 제출 11.07 (PR #21)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/cddcd1eea4bd69ca7041aa29fbdebe575055e9f5/submission/Team_%EC%B5%9C%ED%8F%89%ED%99%94_202126857.html">최종 제출 12.06 (PR #23)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EC%B5%9C%ED%8F%89%ED%99%94_202126857.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/cddcd1eea4bd69ca7041aa29fbdebe575055e9f5/submission/Team_%EC%B5%9C%ED%8F%89%ED%99%94_202126857.html">최종 제출 12.06 (PR #23)</a></div></footer>
       </article>
 
       <article class="review" id="team-08" aria-labelledby="title-8">
@@ -192,13 +291,27 @@
           <div class="review-meta"><span>08팀</span><a href="submission/Team_%EC%9D%B4%EB%8B%A4%ED%98%9C_202422051.html">발표 페이지 ↗</a></div>
           <h2 id="title-8">CampusVoice-RT · 야외 잡음 속 실시간 한국어 전사</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>W8b는 네 가지 잡음 조건에서 평균 문자 오류율(CER) 8.69%로 각 조건의 지연 기준을 통과했다. 가장 시끄러운 0 dB 조건에서 발화 종료 후 결과를 확정하기까지 걸린 시간의 90백분위는 0.901초였다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="스트리밍 인식기의 잡음 조건별 문자 오류와 응답 지연">
+            <table><caption>스트리밍 인식기의 잡음 조건별 문자 오류와 응답 지연</caption>
+              <thead><tr><th scope="col">인식 시스템</th><th scope="col">잡음 4조건 평균 CER (%) ↓</th><th scope="col">0 dB CER (%) ↓</th><th scope="col">0 dB 최종 지연 p90 (초) ↓</th></tr></thead>
+              <tbody><tr><th scope="row">B4 · 스트리밍 기준</th><td>18.92</td><td>28.37</td><td>1.084</td></tr><tr><th scope="row">W6 · 규칙 기반 종료</th><td>12.27</td><td>21.29</td><td>0.842</td></tr><tr><th scope="row">W8 · 학습형 종료 판별</th><td>9.17</td><td>15.66</td><td>0.832</td></tr><tr><th scope="row">W8b · 종료 대기 조정</th><td>8.69</td><td>14.89</td><td>0.901</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">424개 발화를 신호 대 잡음비 20·10·5·0 dB에서 평가했다. 평균 CER은 이 네 조건의 문자 오류율 평균이며, 지연 기준은 각 조건의 90백분위가 1초 이내인지로 판정한다.</p>
+          <p class="source-table"><a href="submission/Team_%EC%9D%B4%EB%8B%A4%ED%98%9C_202422051.html#leaderboard">발표 원문 · 리더보드 · 스트리밍 결과</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>참가 모델을 동일한 L4 장비에서 다시 측정해, 정확도가 높아도 처리 시간이 1초를 넘는 경우를 드러냈다. 종료 임계값을 평가 기록에서 골랐다는 점은 새 환경의 성능을 판단할 때 고려해야 한다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>10월 제출본의 기본 모델 네 개는 모두 한 조건 이상에서 1초 기준을 넘었다. 최종본은 말끝을 판별하는 모델을 도입하고, 정확도와 지연 기준을 함께 만족하는 구성을 제시했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>말끝 임계값을 개발용 발화에서 고정하고, 새로운 화자와 잡음으로 녹음한 캠퍼스 대화에서 CER·90백분위 지연·조기 종료율을 함께 측정하면 현장 적용 범위를 확인할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>W8b는 W8보다 평균 문자 오류율이 0.48%p 낮았다. 그 대가로 0 dB의 지연 p90은 0.832초에서 0.901초로 늘어, 오류와 대기 시간의 관계를 수치로 보여 준다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>12월 이전 제출본의 B4는 0 dB에서 최종 지연 p90이 약 1.08초로, 1초 기준을 넘었다.</dd>
+            <dt>최종 변화</dt><dd>최종본은 규칙 기반 종료(W6)와 학습형 종료(W8)를 비교하고, 종료까지 기다리는 시간을 조정한 W8b의 평균 CER 8.69%를 보고했다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>종료 기준은 개발용 녹음에서 고정하고, 말 도중 긴 쉼이 있는 새 캠퍼스 녹음에서 문자 오류율·조기 종료율·지연 p90을 함께 재면 좋다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/5e19f4057163b2d9a756c5ee5dfb0c16904cc363/submission/Team_%EC%9D%B4%EB%8B%A4%ED%98%9C_202422051.html">이전 제출 10.29 (PR #13)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/dc10d764a944acc916c0329def243a9b5e4d73a4/submission/Team_%EC%9D%B4%EB%8B%A4%ED%98%9C_202422051.html">최종 제출 12.11 (PR #38)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EC%9D%B4%EB%8B%A4%ED%98%9C_202422051.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/dc10d764a944acc916c0329def243a9b5e4d73a4/submission/Team_%EC%9D%B4%EB%8B%A4%ED%98%9C_202422051.html">최종 제출 12.11 (PR #38)</a></div></footer>
       </article>
 
       <article class="review" id="team-09" aria-labelledby="title-9">
@@ -206,13 +319,27 @@
           <div class="review-meta"><span>09팀</span><a href="submission/Team_%EC%9E%A5%EB%B4%89%ED%98%84_202020756.html">발표 페이지 ↗</a></div>
           <h2 id="title-9">회의 화자 인식 · 입력 변화에도 유지되는 화자 판별</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>발화 경계가 주어진 AMI 회의 8개 구간의 예비 실험에서 MOSS에 화자 임베딩 보정을 더하자, 10개 입력 조건 모두에서 화자를 맞힌 비율이 일반 발화 67.1%에서 98.6%, 짧거나 겹친 발화 36.0%에서 62.9%로 높아졌다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="AMI 파일럿에서 입력 조건이 바뀌어도 화자를 맞힌 비율">
+            <table><caption>AMI 파일럿에서 입력 조건이 바뀌어도 화자를 맞힌 비율</caption>
+              <thead><tr><th scope="col">화자 연결 방법</th><th scope="col">Main 불변 정답률 (%) ↑</th><th scope="col">Hard 불변 정답률 (%) ↑</th><th scope="col">Hard 예측 변경 발화 수 ↓</th></tr></thead>
+              <tbody><tr><th scope="row">MOSS 원본</th><td>67.1</td><td>36.0</td><td>81</td></tr><tr><th scope="row">MOSS + 임베딩 재연결·확인</th><td>98.6</td><td>62.9</td><td>14</td></tr><tr><th scope="row">WeSpeaker ResNet34-LM</th><td>97.1</td><td>64.6</td><td>0</td></tr><tr><th scope="row">MOSS + Hellcat Timing</th><td>100.0</td><td>82.3</td><td>25</td></tr><tr><th scope="row">MOSS + WeSpeaker + 시각 규칙</th><td>100.0</td><td>79.4</td><td>29</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">발화 경계를 제공한 AMI 8개 회의 파일럿의 두 결과표를 함께 읽었다. Main 70개·Hard 175개 발화에서 10개 입력 조건을 모두 맞혀야 불변 정답으로 센다. 별도 v1 비공개 테스트 결과는 포함하지 않았다.</p>
+          <p class="source-table"><a href="submission/Team_%EC%9E%A5%EB%B4%89%ED%98%84_202020756.html#leaderboard">발표 원문 · 리더보드 · AMI 파일럿 및 후속 실험</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>같은 말을 하더라도 앞 무음이나 등록 음성 순서가 바뀔 때 답이 뒤집히는지 포착한다. 보고된 수치는 공개 예비 평가에서 얻었고, 최종본이 정의한 비공개 v1 평가 점수는 아직 공개되지 않았다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>11월 제출본은 평가 개편 계획과 AMI 예비 결과를 담았다. 최종본은 짧거나 겹치는 발화의 10조건 정답률을 v1 주 지표로 정하고, 같은 AMI 구간에서 시각 정보를 활용한 추가 비교를 제시했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>회의와 화자가 겹치지 않는 비공개 세트에서 보정 전후 점수를 같은 규칙으로 비교하고, 짧으면서 겹치는 발화의 정답 수와 분모를 함께 제시하면 개선 범위가 드러난다.</p></section>
+          <section><h3>분석 및 평가</h3><p>Hellcat Timing 조합은 임베딩 재연결보다 Hard 불변 정답률이 높지만, 조건에 따라 답이 바뀐 발화도 14개에서 25개로 늘었다. 반대로 WeSpeaker는 답을 바꾼 발화가 없어도 불변 정답률은 64.6%다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>12월 이전 제출본에서 MOSS의 Hard 불변 정답률은 36.0%였고, 임베딩 재연결·확인을 적용하면 62.9%였다.</dd>
+            <dt>최종 변화</dt><dd>최종본은 Hard 결과를 중심으로 후속 조합을 비교했다. Hellcat Timing을 결합한 방법은 같은 파일럿의 Hard 175개 중 144개(82.3%)를 모든 조건에서 맞혔다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>파일럿에서 정한 모델과 규칙을 고정하고, v1 비공개 테스트에서 회의별 Hard 정답 수와 예측 변경 수를 함께 공개하면 새 회의에서의 안정성을 확인할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/504d9fed2c42645a82339ace3003c805867ca355/submission/Team_%EC%9E%A5%EB%B4%89%ED%98%84_202020756.html">이전 제출 11.04 (PR #20)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/f072f876c1e5456171a1e201e4dc71325230a35f/submission/Team_%EC%9E%A5%EB%B4%89%ED%98%84_202020756.html">최종 제출 12.11 (PR #44)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EC%9E%A5%EB%B4%89%ED%98%84_202020756.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/f072f876c1e5456171a1e201e4dc71325230a35f/submission/Team_%EC%9E%A5%EB%B4%89%ED%98%84_202020756.html">최종 제출 12.11 (PR #44)</a></div></footer>
       </article>
 
       <article class="review" id="team-10" aria-labelledby="title-10">
@@ -220,13 +347,27 @@
           <div class="review-meta"><span>10팀</span><a href="submission/Team_%ED%99%A9%EC%A4%80%EC%84%9C_202126901.html">발표 페이지 ↗</a></div>
           <h2 id="title-10">Moving-Camera AV-SELD · 이동 카메라로 음원 위치 찾기</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>최종 기술보고서에서 검증 점수로 고른 체크포인트의 테스트 Fext는 기준 모델 31.40%, 개선 모델 1과 2는 각각 32.75%, 32.77%였다. Fext는 소리 종류와 위치 조건을 함께 만족하는 검출을 평가한다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="기준 모델과 두 개선 모델의 음원 검출·위치 추정 점수">
+            <table><caption>기준 모델과 두 개선 모델의 음원 검출·위치 추정 점수</caption>
+              <thead><tr><th scope="col">모델</th><th scope="col">검증 Fext (%) ↑</th><th scope="col">테스트 Fext · best (%) ↑</th><th scope="col">테스트 Fext · last (%) ↑</th><th scope="col">테스트 Fbasic (%) ↑</th></tr></thead>
+              <tbody><tr><th scope="row">기준 모델</th><td>39.88</td><td>31.40</td><td>29.55</td><td>41.29</td></tr><tr><th scope="row">개선 모델 1</th><td>42.07</td><td>32.75</td><td>32.89</td><td>45.52</td></tr><tr><th scope="row">개선 모델 2</th><td>39.51</td><td>32.77</td><td>33.36</td><td>44.86</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">기술 보고서의 구성 요소 비교표를 옮겼다. best는 검증 기준으로 선택한 체크포인트, last는 마지막 체크포인트다. 검증 성능과 테스트 성능은 서로 다른 열에서 비교한다.</p>
+          <p class="source-table"><a href="submission/Team_%ED%99%A9%EC%A4%80%EC%84%9C_202126901.html#r-ablation">발표 원문 · 기술 보고서 4.3 · Ablation Study 기반 개선 모델</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>영상 특징을 제거한 대조 실험으로 위치 추정에서 영상이 맡는 역할을 확인했다. 두 개선안의 Fext는 비슷하지만 앞뒤 방향 정확도는 각각 75.9%, 69.9%여서 종합 점수만으로 드러나지 않는 차이가 있다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>10월 제출본은 기본 시청각 모델과 영상 입력을 끈 대조군을 비교했다. 최종본은 놓친 소리의 종류와 동시 발생 수를 분석하고, 희소한 소리를 보강한 합성 학습과 모델 구성 요소별 비교를 추가했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>두 개선안을 동일한 여러 난수 시드로 반복하고, 같은 녹음에서 난 점수 차이의 신뢰구간을 제시하면 0.02%p의 차이를 해석할 근거가 생긴다.</p></section>
+          <section><h3>분석 및 평가</h3><p>개선 모델 1은 검증 Fext가 가장 높다. 테스트 best Fext는 모델 2가 0.02%p 앞서지만, 테스트 Fbasic은 모델 1이 0.66%p 앞서 우위가 지표에 따라 달라진다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>12월 이전 제출본에서는 B2와 B3의 Fext가 각각 10.4%였고, 영상을 제거한 B2-0은 10.2%였다.</dd>
+            <dt>최종 변화</dt><dd>이전 제출본이 영상 사용 여부에 따른 차이를 살폈다면, 최종본은 기준 모델과 두 개선 모델을 검증·테스트로 나누고 체크포인트 선택에 따른 차이까지 보고했다. 두 제출본의 수치는 같은 실험의 전후값으로 보기 어렵다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>두 개선 모델을 여러 학습 시드로 반복하고, 같은 테스트 녹음을 짝지어 Fext 차이의 신뢰구간을 구하면 0.02%p 차이의 의미를 판단할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/c673ac513e1420d3c918b7b47463bc593548a5b0/submission/Team_%ED%99%A9%EC%A4%80%EC%84%9C_202126901.html">이전 제출 10.29 (PR #12)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/124becc44a6fdbc1c7a6d18619001bc1be5f2a8d/submission/Team_%ED%99%A9%EC%A4%80%EC%84%9C_202126901.html">최종 제출 12.11 (PR #36)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%ED%99%A9%EC%A4%80%EC%84%9C_202126901.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/124becc44a6fdbc1c7a6d18619001bc1be5f2a8d/submission/Team_%ED%99%A9%EC%A4%80%EC%84%9C_202126901.html">최종 제출 12.11 (PR #36)</a></div></footer>
       </article>
 
       <article class="review" id="team-11" aria-labelledby="title-11">
@@ -234,13 +375,27 @@
           <div class="review-meta"><span>11팀</span><a href="submission/Team_%EA%B9%80%EC%A7%80%ED%9B%88_202220760.html">발표 페이지 ↗</a></div>
           <h2 id="title-11">한국어 말차례 종료 판단</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>말을 이어가는 쉼을 잘못 끊는 비율을 5% 이하로 제한했을 때, 테스트 400개 말차례의 평균 응답 지연은 Smart Turn 2,356 ms, 사전 선택 규칙에 맞춘 한국어 미세조정 모델 2,292 ms였다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="발화 중단 허용률 5%에서 한국어 미세조정 전후의 응답 지연">
+            <table><caption>발화 중단 허용률 5%에서 한국어 미세조정 전후의 응답 지연</caption>
+              <thead><tr><th scope="col">종료 판별 모델</th><th scope="col">검증 Lat@5% (ms) ↓</th><th scope="col">테스트 Lat@5% (ms) ↓</th><th scope="col">테스트 재표집에서 기준보다 빠른 비율 (%) ↑</th></tr></thead>
+              <tbody><tr><th scope="row">Smart Turn v3.2 기준 모델</th><td>734</td><td>2,356</td><td>—</td></tr><tr><th scope="row">한국어 미세조정 · step 345</th><td>691</td><td>2,170</td><td>75.9</td></tr><tr><th scope="row">한국어 미세조정 · step 690</th><td>700</td><td>2,292</td><td>76.4</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">검증은 상담 통화 377턴, 테스트는 AI로 라벨을 단 일상 대화 400턴이다. Lat@5%는 발화 중단률 5% 이하를 만족하는 운용점 중 최소 평균 응답 지연이다. 테스트 재표집은 턴 단위로 1,000회 수행했다.</p>
+          <p class="source-table"><a href="submission/Team_%EA%B9%80%EC%A7%80%ED%9B%88_202220760.html#r-finetune">발표 원문 · 참가 결과 · 한국어 Smart Turn 미세조정</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>재표집에서 한국어 모델이 더 빨랐던 비율은 76.4%로, 팀이 미리 정한 개선 기준 95%에 못 미쳤다. 두 체크포인트의 결과와 선택 과정의 차이를 함께 밝혀 수치가 허용하는 결론을 분명히 했다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>10월 제출본은 자동 주석한 은행 문의 160건에서 타이머와 공개 모델을 비교했다. 최종본은 일상 대화 400개 말차례를 별도로 평가하고, 한국어 미세조정과 쉼 유형별 오류 분석을 추가했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>테스트 자료에서 긴 쉼과 모델 간 판단이 갈린 사례를 뽑아 여러 사람이 독립적으로 표시하고, 합의한 사례에서 응답 지연과 조기 종료율을 다시 계산할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>step 345는 테스트 지연이 기준보다 186 ms 짧았다. 다만 기준보다 빨랐던 재표집 비율은 두 모델 모두 사전에 정한 95%에 미달해, 일관된 개선으로 단정하기 어렵다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>12월 이전 제출본의 MInDS 파일럿 160건에서 개발용 5% 기준을 적용했을 때 타이머는 5건, Smart Turn은 7건의 발화를 잘못 끊었다. 정상 종료된 발화의 평균 지연은 각각 932 ms와 805 ms였다.</dd>
+            <dt>최종 변화</dt><dd>최종본은 상담 통화로 검증한 미세조정 모델을 일상 대화 400턴에 적용했다. 이전 파일럿의 정상 종료 발화 평균과 최종 Lat@5%는 데이터와 계산 대상이 다르다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>테스트 중 쉼이 길거나 종료가 모호한 턴을 두 사람이 독립적으로 판정하고, 두 판정이 일치한 표본에서도 Lat@5% 차이와 신뢰구간을 다시 구하면 좋다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/a321a32d29975f2f35b26424ad91ac70032fa4b6/submission/Team_%EA%B9%80%EC%A7%80%ED%9B%88_202220760.html">이전 제출 10.29 (PR #11)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/2698283ca5d5dec7244a68267344262e49b551f1/submission/Team_%EA%B9%80%EC%A7%80%ED%9B%88_202220760.html">최종 제출 12.11 (PR #39)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EA%B9%80%EC%A7%80%ED%9B%88_202220760.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/2698283ca5d5dec7244a68267344262e49b551f1/submission/Team_%EA%B9%80%EC%A7%80%ED%9B%88_202220760.html">최종 제출 12.11 (PR #39)</a></div></footer>
       </article>
 
       <article class="review" id="team-12" aria-labelledby="title-12">
@@ -248,13 +403,27 @@
           <div class="review-meta"><span>12팀</span><a href="submission/Team_%EC%A0%95%ED%98%84%EB%AF%BC_202020759.html">발표 페이지 ↗</a></div>
           <h2 id="title-12">KBO-Listen · 야구 중계의 볼·스트라이크·아웃 추적</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>v2 테스트 400클립의 6,564개 질의에서 Qwen3-ASR 전사와 상태 계산을 고정하고 키워드 규칙을 단어 태깅으로 바꾸자, 볼·스트라이크·아웃을 모두 맞힌 비율이 76.9%에서 93.1%로 올랐다. 정확한 대본을 입력한 경우는 99.5%였다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="야구 중계 입력과 추출 방법에 따른 경기 상태 완전일치율">
+            <table><caption>야구 중계 입력과 추출 방법에 따른 경기 상태 완전일치율</caption>
+              <thead><tr><th scope="col">입력</th><th scope="col">키워드 규칙 · 전체 (%) ↑</th><th scope="col">단어 태깅 · 전체 (%) ↑</th><th scope="col">태깅 · Easy (%) ↑</th><th scope="col">태깅 · Hard (%) ↑</th></tr></thead>
+              <tbody><tr><th scope="row">Qwen3-ASR + ForcedAligner</th><td>76.9</td><td>93.1</td><td>98.4</td><td>89.7</td></tr><tr><th scope="row">Whisper large-v3 + Silero VAD</th><td>78.1</td><td>93.1</td><td>93.8</td><td>92.7</td></tr><tr><th scope="row">정답 대본 입력</th><td>86.2</td><td>99.5</td><td>99.8</td><td>99.3</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">v2 테스트 400개 반이닝 클립의 6,564개 질의 시각에서 볼·스트라이크·아웃이 모두 맞은 비율이다. 정답 대본 행은 음성 인식 오류가 없는 경우의 참고값이다.</p>
+          <p class="source-table"><a href="submission/Team_%EC%A0%95%ED%98%84%EB%AF%BC_202020759.html#method">발표 원문 · 제안 방법 · 단어 태깅</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>동일한 전사에서 방법을 바꿔 사건 해석의 효과를 분리했다. 다만 평가 음성도 합성 중계이고 같은 12개 목소리가 학습·평가에 등장해, 낯선 해설자나 관중 소음에서의 성능은 확인되지 않았다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>10월 제출본은 키워드 규칙을 사용하고 200개 테스트 클립을 평가했다. 최종본은 v2에서 테스트를 400클립으로 늘리고, 질의 시각까지 들린 단어에 사건 라벨을 붙이는 모델을 추가했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>학습에 쓰지 않은 목소리로 평가 클립을 만들고 같은 대본에 관중 소음을 더한 조건을 짝지어 비교하면, 화자와 배경음 변화가 정확도에 미치는 영향을 나눠 볼 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>두 음성 인식 입력의 태깅 전체 점수는 93.1%로 같지만 Hard에서는 Whisper가 3.0%p 앞선다. 정답 대본의 99.5%와 음성 입력 사이에는 여전히 격차가 있다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>12월 이전 v1 테스트는 200개 클립·3,153개 질의였다. 키워드 규칙을 사용했을 때 완전일치율은 Qwen3-ASR 73.7%, Whisper 70.0%였다.</dd>
+            <dt>최종 변화</dt><dd>최종본은 v2로 평가 규모를 늘리고 단어 태깅을 도입했다. 동일한 v2 Qwen3-ASR 입력에서 태깅은 규칙보다 16.2%p 높았다. v1과 v2는 테스트 구성이 다르다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>기존 합성 음성에 쓰지 않은 해설자의 중계로 별도 테스트를 만들고, 같은 발화에 관중 소리를 넣기 전후의 Hard 완전일치율을 비교하면 현장 적용성을 확인할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/c058f29a10b34fcb397bd72401c44b1f4394dd23/submission/Team_%EC%A0%95%ED%98%84%EB%AF%BC_202020759.html">이전 제출 10.29 (PR #5)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/4a5840dddf808b71128b9f29c172acdc81e61746/submission/Team_%EC%A0%95%ED%98%84%EB%AF%BC_202020759.html">최종 제출 12.09 (PR #26)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EC%A0%95%ED%98%84%EB%AF%BC_202020759.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/4a5840dddf808b71128b9f29c172acdc81e61746/submission/Team_%EC%A0%95%ED%98%84%EB%AF%BC_202020759.html">최종 제출 12.09 (PR #26)</a></div></footer>
       </article>
 
       <article class="review" id="team-13" aria-labelledby="title-13">
@@ -262,13 +431,27 @@
           <div class="review-meta"><span>13팀</span><a href="submission/Team_kangYW_202322103.html">발표 페이지 ↗</a></div>
           <h2 id="title-13">SwitchBench · 작업 도중 바뀐 음성 명령 따르기</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>개발·시험 세트의 명령 전환 60회 중 기본 모델 ELLSA는 새 과제를 1회, 추가 학습한 모델은 3회 완수했다. 기존 과제를 그대로 끝낸 횟수는 49회에서 38회로 줄었다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="명령이 바뀌었을 때 로봇은 무엇을 완수했나">
+            <table><caption>명령이 바뀌었을 때 로봇은 무엇을 완수했나</caption>
+              <thead><tr><th scope="col">모델·조건</th><th scope="col">전환 성공 SSR ↑</th><th scope="col">기존 과제 유지 KSR ↑</th><th scope="col">새 명령 뒤 옛 과제 완수 ↓</th></tr></thead>
+              <tbody><tr><th scope="row">ELLSA (zero-shot)</th><td>2% (1/60)</td><td>80% (16/20)</td><td>82% (49/60)</td></tr><tr><th scope="row">LoRA (Object-centric)</th><td>0% (0/60)</td><td>70% (14/20)</td><td>62% (37/60)</td></tr><tr><th scope="row">LoRA (Home-reset)</th><td>5% (3/60)</td><td>75% (15/20)</td><td>63% (38/60)</td></tr><tr><th scope="row">판별기 + 재시작</th><td>3% (2/60)</td><td>80% (16/20)</td><td>53% (32/60)</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">개발·시험 합산. SSR과 마지막 열은 전환 명령 60회, KSR은 전환할 필요가 없는 발화 20회가 분모다. ‘판별기 + 재시작’은 외부 모듈을 쓴 진단 실험이다.</p>
+          <p class="source-table"><a href="submission/Team_kangYW_202322103.html#results">발표 원문 · Results · 모델별 결과</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>기존 행동을 멈추는 것과 새 행동에 성공하는 것을 따로 세어 병목을 드러냈다. 새 과제 성공이 3건에 그쳐 전환 능력이 전반적으로 향상됐다고 보기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>이전에는 외부 판별기가 명령을 감지하면 모델을 재시작했다. 최종본은 합성 시연으로 모델 자체를 추가 학습하고, 재시작과 장면 복원 실험을 실패 원인 분석에 사용했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>같은 과제 쌍에서 명령을 초반·중반·후반에 제시하고, 각 조건의 중단 횟수와 새 과제 완수 횟수를 신뢰구간과 함께 보고하면 실패가 집중되는 시점을 찾을 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>원래 과제를 끝낸 횟수가 49회에서 38회로 줄었지만, 새 과제 성공은 1회에서 3회가 됐다. 옛 행동을 덜 반복한 것이 곧 새 지시를 수행했다는 뜻은 아니다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전 시험 세트에서 외부 판별기와 재시작을 쓴 모델은 새 과제를 2/30회, 기본 ELLSA는 1/30회 완수했다. 개발 세트에서는 두 방법 모두 0/30회였다.</dd>
+            <dt>최종 변화</dt><dd>외부 판별기로 재시작하는 방식을 진단용으로 남기고, 전환 시연을 합성해 ELLSA 자체를 학습했다. 최종 표는 두 분할의 합산 값이므로 중간 시험 세트 단독 비율과 구분해 읽어야 한다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>같은 과제 쌍에 새 지시를 이른 시점과 늦은 시점에 각각 주고, ‘기존 과제 완수·새 과제 완수·둘 다 실패’의 횟수와 신뢰구간을 나란히 보고하면 전환 실패가 집중되는 조건을 구분할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/4bb6812e7798e2574b11e9c10142df97afa1904f/submission/Team_kangYW_202322103.html">이전 제출 10.29 (PR #15)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/89639455d0ed0b17b4c66a72734df8a3b1e03a93/submission/Team_kangYW_202322103.html">최종 제출 12.11 (PR #43)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_kangYW_202322103.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/89639455d0ed0b17b4c66a72734df8a3b1e03a93/submission/Team_kangYW_202322103.html">최종 제출 12.11 (PR #43)</a></div></footer>
       </article>
 
       <article class="review" id="team-14" aria-labelledby="title-14">
@@ -276,13 +459,27 @@
           <div class="review-meta"><span>14팀</span><a href="submission/Team_%E1%84%80%E1%85%B5%E1%86%B7%E1%84%86%E1%85%B5%E1%86%AB%E1%84%89%E1%85%B3%E1%86%BC_202020760.html">발표 페이지 ↗</a></div>
           <h2 id="title-14">Cascade vs Direct · 한국어 음성 의도 분류</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>학습에 참여하지 않은 7명의 발화 695개에서, 확신이 낮은 발화만 전사하는 하이브리드는 정확도 84.5%, 평균 처리 시간 154ms였다. 모든 발화를 전사하는 방식은 같은 T4 장비에서 85.3%, 269ms였다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="전사 여부에 따른 한국어 의도 분류의 정확도와 지연">
+            <table><caption>전사 여부에 따른 한국어 의도 분류의 정확도와 지연</caption>
+              <thead><tr><th scope="col">방식</th><th scope="col">정확도 ↑</th><th scope="col">Macro-F1 ↑</th><th scope="col">평균 지연(ms) ↓</th><th scope="col">중앙값(ms) ↓</th></tr></thead>
+              <tbody><tr><th scope="row">Cascade-turbo</th><td>0.8532</td><td>0.8066</td><td>268.9</td><td>262.0</td></tr><tr><th scope="row">Hybrid (τ = 0.53)</th><td>0.8446</td><td>0.8057</td><td>153.8</td><td>49.6</td></tr><tr><th scope="row">Direct + 증강·지식 증류</th><td>0.7122</td><td>0.6385</td><td>44.8</td><td>43.7</td></tr><tr><th scope="row">Direct 기준</th><td>0.6633</td><td>0.5811</td><td>44.8</td><td>43.7</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">겹치지 않는 평가 화자 7명의 695발화. 같은 T4 GPU, 배치 1, FP16 조건이다. 정확도와 Macro-F1은 0~1 범위이며 Direct의 3회 학습 평균 표와 구분한 단일 리더보드 결과다.</p>
+          <p class="source-table"><a href="submission/Team_%E1%84%80%E1%85%B5%E1%86%B7%E1%84%86%E1%85%B5%E1%86%AB%E1%84%89%E1%85%B3%E1%86%BC_202020760.html#leaderboard">발표 원문 · Leaderboard · 한국어 의도 분류</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>같은 장비와 발화에서 정확도와 지연을 함께 비교해 전사를 생략하는 비용과 이득이 보인다. 다만 두 방식을 나누는 임계값을 평가셋에서 골라 새 화자에서도 같은 절충점이 나올지는 확인이 필요하다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>이전 제출본은 전사 후 분류와 음성 직접 분류의 기준 성능을 보고하고 지식 증류와 하이브리드를 제안했다. 최종본은 두 방법을 구현해 직접 분류기의 증강·증류 효과와 처리 시간을 측정했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>별도 검증 화자의 발화로 임계값을 정한 뒤 고정하고, 새로운 시험 화자에게 적용해 보길 권한다. 평균 처리 시간과 함께 오래 걸린 발화의 지연(95백분위수)도 공개하면 정확도와 대기 시간을 함께 판단할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>하이브리드는 약 60%의 발화를 빠른 경로에서 끝내 중앙 지연이 49.6ms였지만, 평균은 153.8ms였다. 임계값 0.53을 평가셋에서 선택했다는 점도 성능 해석에 영향을 준다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전 제출본도 같은 695발화에서 Cascade-turbo 정확도 0.8532, Direct 0.6633을 기록했다. 당시 중앙 지연은 각각 245.0ms와 39.9ms였다.</dd>
+            <dt>최종 변화</dt><dd>중간에 제안한 증강·지식 증류를 Direct에 적용하고, 확신이 낮을 때만 Cascade로 넘기는 하이브리드를 실제로 평가했다. 두 단계의 지연은 각 제출본 안에서 비교하는 편이 정확하다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>임계값을 별도 검증 화자에서 먼저 고정하고 새 시험 화자에서 정확도, 느린 경로로 간 비율, 지연의 95백분위수를 함께 측정하면 응답이 늦어지는 경우까지 확인할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/cf509643049d709c129dd6ba5ae493705a81b5b2/submission/Team_KimMinseung_202020760.html">이전 제출 10.29 (PR #8)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/f3c65e727dad53415158ac8b7bfbb3e31c9cee62/submission/Team_%E1%84%80%E1%85%B5%E1%86%B7%E1%84%86%E1%85%B5%E1%86%AB%E1%84%89%E1%85%B3%E1%86%BC_202020760.html">최종 제출 12.11 (PR #29)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_KimMinseung_202020760.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/f3c65e727dad53415158ac8b7bfbb3e31c9cee62/submission/Team_%E1%84%80%E1%85%B5%E1%86%B7%E1%84%86%E1%85%B5%E1%86%AB%E1%84%89%E1%85%B3%E1%86%BC_202020760.html">최종 제출 12.11 (PR #29)</a></div></footer>
       </article>
 
       <article class="review" id="team-15" aria-labelledby="title-15">
@@ -290,13 +487,27 @@
           <div class="review-meta"><span>15팀</span><a href="submission/Team_%ED%99%A9%EC%9E%AC%ED%98%84_202126887.html">발표 페이지 ↗</a></div>
           <h2 id="title-15">VC-SASR · 마이크 수에 따른 화자 구분</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>2~6인 모의 회의 10개 평가 세트(각 100세션)에서 목소리와 위치를 함께 쓰는 모델의 화자 구분 정확도는 마이크 4개에서 96.7%, 2개에서 94.2%, 1개에서 82.9%였다. 목소리만 쓰는 대조군은 88.3%였다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="활성 마이크 수에 따른 화자 구분 정확도">
+            <table><caption>활성 마이크 수에 따른 화자 구분 정확도</caption>
+              <thead><tr><th scope="col">방식</th><th scope="col">4채널 ↑</th><th scope="col">3채널 ↑</th><th scope="col">2채널 ↑</th><th scope="col">1채널 ↑</th></tr></thead>
+              <tbody><tr><th scope="row">meeting_voice (목소리)</th><td>0.883</td><td>0.883</td><td>0.883</td><td>0.883</td></tr><tr><th scope="row">meeting_b (목소리·위치)</th><td>0.967</td><td>0.968</td><td>0.942</td><td>0.829</td></tr><tr><th scope="row">meeting_h (ASR 은닉층 추가)</th><td>0.974</td><td>0.973</td><td>0.954</td><td>0.874</td></tr><tr><th scope="row">ECAPA + SRP (학습 없음)</th><td>0.903</td><td>0.891</td><td>0.853</td><td>0.776</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">2~6인 모의 회의를 5가지 발화 조건과 깨끗한 음성·잡음 음성으로 나눈 10세트, 세트당 100세션. 수치는 0~1 범위의 화자 구분 정확도(Spk Acc)이며 단일 학습 시드 결과다.</p>
+          <p class="source-table"><a href="submission/Team_%ED%99%A9%EC%9E%AC%ED%98%84_202126887.html#leaderboard">발표 원문 · 15.1 화자 구분 리더보드 · 표 15.1</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>같은 회의에서 마이크 조합을 바꿔 위치 단서가 언제 유용한지 보여준다. 마이크 하나에서는 결합 모델이 대조군보다 낮았고, 한 번의 학습 결과로 근소한 모델 간 순위를 확정하기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>이전에는 단일 화자 144세션에서 방향 추정 등 사전 측정까지 마쳤다. 최종본에는 다화자 회의에서 누가 언제 말했는지 채점한 결과와, 화자별로 나눈 전사의 오류율이 추가됐다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>같은 마이크 조합으로 실제 회의도 녹음하고, 여러 학습 시드에서 화자 구분 정확도를 다시 측정하면 모의 회의에서 본 이득이 재현되는지 확인할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>위치를 쓰는 meeting_b는 4채널에서 목소리 전용 모델보다 8.4%p 높지만, 1채널에서는 5.4%p 낮다. 공간 정보를 함께 학습한 이득이 마이크 수에 따라 달라진다는 점이 드러난다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>단일 화자 144세션의 사전 측정에서 SRP-PHAT 빔포머의 방위 평균 절대 오차는 마이크 2개에서 53.12°, 4개에서 6.77°였다.</dd>
+            <dt>최종 변화</dt><dd>초기의 단일 화자 위치 추정에서 여러 명이 교대로 또는 동시에 말하는 회의로 평가 범위를 넓혔다. 최종본은 방위 오차에 더해 화자 구분과 화자별 전사 성능을 분리해 보고했다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>동일한 실제 회의를 네 마이크로 녹음한 뒤 같은 음성에서 채널만 줄여 다시 평가해 보길 권한다. 세션별 정확도 차이와 여러 학습 시드의 변동을 함께 제시하면 작은 모델 간 차이도 해석하기 쉽다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/f8db6f6b20ce7fd2b9aab076242f16eed2d342f4/submission/Team_%ED%99%A9%EC%9E%AC%ED%98%84_202126887.html">이전 제출 10.29 (PR #4)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/f49f39c507e23de932da4e0c750c88eafda47d38/submission/Team_%ED%99%A9%EC%9E%AC%ED%98%84_202126887.html">최종 제출 12.11 (PR #41)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%ED%99%A9%EC%9E%AC%ED%98%84_202126887.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/f49f39c507e23de932da4e0c750c88eafda47d38/submission/Team_%ED%99%A9%EC%9E%AC%ED%98%84_202126887.html">최종 제출 12.11 (PR #41)</a></div></footer>
       </article>
 
       <article class="review" id="team-16" aria-labelledby="title-16">
@@ -304,13 +515,27 @@
           <div class="review-meta"><span>16팀</span><a href="submission/Team_%EA%B9%80%EC%A7%84%EC%88%98_202020821.html">발표 페이지 ↗</a></div>
           <h2 id="title-16">K-NumASR · 한국어 숫자값 인식</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>평가 발화 436개에서 Whisper large-v3-turbo의 숫자값 완전 일치율은 숫자 특화 학습(NumFT v1) 전 90.4%, 후 95.2%였다. 한 사람이 따로 녹음한 50문장에서도 88%에서 96%로 올랐다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="숫자 특화 학습 전후의 숫자값 완전 일치율">
+            <table><caption>숫자 특화 학습 전후의 숫자값 완전 일치율</caption>
+              <thead><tr><th scope="col">Whisper large-v3-turbo 설정</th><th scope="col">전체(%) ↑</th><th scope="col">합성(%) ↑</th><th scope="col">FLEURS(%) ↑</th><th scope="col">별도 녹음(%) ↑</th></tr></thead>
+              <tbody><tr><th scope="row">추가 학습 없음</th><td>90.4</td><td>88.0</td><td>95.6</td><td>88.0</td></tr><tr><th scope="row">NumFT v1</th><td>95.2</td><td>95.0</td><td>95.6</td><td>96.0</td></tr><tr><th scope="row">NumFT v2</th><td>95.9</td><td>97.0</td><td>93.4</td><td>88.0</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">값 기준 NEM. 공식 평가 436발화는 합성 300개와 FLEURS 실제 낭독 136개로 구성된다. 별도 녹음 50개는 한 화자가 읽었으며 공식 점수에 합산하지 않는다.</p>
+          <p class="source-table"><a href="submission/Team_%EA%B9%80%EC%A7%84%EC%88%98_202020821.html#leaderboard">발표 원문 · Leaderboard · 전체 및 자료별 NEM</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>‘6,700만 원’처럼 표기가 달라도 값이 맞으면 정답으로 세어 표기 오류와 숫자 인식 오류를 구별했다. 별도 녹음에서는 한 문장이 2%p를 차지하므로 소폭 차이를 일반화하기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>중간 발표의 주 지표는 숫자를 적은 형식까지 채점했다. 최종본은 숫자값 일치를 주 지표로 삼고 기존 지표도 함께 공개했으며, 후처리와 숫자 특화 학습을 같은 기준으로 비교했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>여러 화자가 반복 숫자가 있는 가상 번호와 없는 번호를 같은 수만큼 읽도록 하고, 반복 구간의 누락·치환을 화자별로 집계하면 실제 음성에서 남는 오류를 확인할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>v1은 합성 점수를 88.0%에서 95.0%로 올리고 FLEURS 점수를 유지했다. v2는 합성에서 97.0%까지 올랐지만 FLEURS와 별도 녹음에서 v1보다 낮아, 전체 평균만 보면 놓치는 차이가 있다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전 규칙에서 large-v3 단독의 숫자 표기 완전 일치율은 64.7%였다. 숫자의 값만 일치해도 인정하는 최종 규칙으로 같은 모델을 채점한 결과는 90.6%였다.</dd>
+            <dt>최종 변화</dt><dd>숫자 표기 일치에서 숫자값 일치로 주 지표를 바꿨다. 표기 기준은 보조 지표로 유지하고, 숫자 특화 미세조정 v1·v2와 단일 화자의 별도 녹음 검증을 추가했다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>여러 화자가 반복 숫자가 있는 가상 번호와 없는 번호를 같은 수만큼 읽도록 한 뒤, 표기 오류·숫자 누락·치환을 나눠 집계하면 숫자 인식 학습이 효과를 내는 조건을 확인할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/00f9b8b5e5aa53465eb8ebf54013237a7e6964bf/submission/Team_%EA%B9%80%EC%A7%84%EC%88%98_202020821.html">이전 제출 10.29 (PR #6)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/208e952735a7a49099981c22126b2c82c3018854/submission/Team_%EA%B9%80%EC%A7%84%EC%88%98_202020821.html">최종 제출 12.11 (PR #33)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EA%B9%80%EC%A7%84%EC%88%98_202020821.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/208e952735a7a49099981c22126b2c82c3018854/submission/Team_%EA%B9%80%EC%A7%84%EC%88%98_202020821.html">최종 제출 12.11 (PR #33)</a></div></footer>
       </article>
 
       <article class="review" id="team-17" aria-labelledby="title-17">
@@ -318,13 +543,27 @@
           <div class="review-meta"><span>17팀</span><a href="submission/Team_JunYoungHur_202126881.html">발표 페이지 ↗</a></div>
           <h2 id="title-17">KDF · 한국어 합성 음성 탐지</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>학습에 쓰지 않은 세 번째 자료 X1에서, 한 자료로 학습한 B1의 평균 균형 오류율은 16.8%, 두 자료로 학습한 B1-C는 2.6%였다. 다섯 합성 조건의 평균이며, 사람 음성을 합성으로 오인한 비율도 26.5%에서 0.6%로 줄었다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="학습 조건을 바꾼 뒤 외부 자료 X1에서 측정한 탐지 오류">
+            <table><caption>학습 조건을 바꾼 뒤 외부 자료 X1에서 측정한 탐지 오류</caption>
+              <thead><tr><th scope="col">B1 학습 조건</th><th scope="col">평균 균형 오류(%) ↓</th><th scope="col">사람 음성 오경보(%) ↓</th><th scope="col">합성 음성 미탐지(%) ↓</th></tr></thead>
+              <tbody><tr><th scope="row">기준 (B1)</th><td>16.8</td><td>26.5</td><td>7.2</td></tr><tr><th scope="row">두 코퍼스 (B1-C)</th><td>2.6</td><td>0.6</td><td>4.6</td></tr><tr><th scope="row">울림·잡음 (B1+RN)</th><td>10.9</td><td>10.4</td><td>11.5</td></tr><tr><th scope="row">두 코퍼스 + 울림·잡음 (B1-C+RN)</th><td>7.7</td><td>8.2</td><td>7.2</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">X1은 학습에 쓰지 않은 화자 1명의 40문장을 세 방에서 녹음한 자료다. 같은 문장·방의 실제 녹음과 다섯 생성기의 합성 음성을 짝지어 평가했다.</p>
+          <p class="source-table"><a href="submission/Team_JunYoungHur_202126881.html#improve">발표 원문 · 학습 자료 변경 비교 · X1 균형 오류</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>같은 사람이 같은 문장을 다른 방에서 읽은 녹음과 그에 대응하는 합성 음성을 비교해 녹음 환경의 영향을 따로 살폈다. X1은 화자 1명·문장 40개여서 새로운 화자까지 결과를 일반화하기는 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>이전 제출본은 두 자료로 학습한 효과를 확인했으나 외부 자료에서 이를 검증하지 못했다. 최종본은 세 번째 자료 X1을 추가하고, 울림·잡음을 바꿨을 때의 오경보와 미탐지를 구분해 보고했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>학습 자료에 없는 화자 여러 명을 같은 방과 기기에서 교차 녹음한 뒤, 화자별 오경보·미탐지와 불확실성 구간을 공개하면 특정 목소리에 의존하는지 확인할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>두 자료 학습은 X1 오경보를 26.5%에서 0.6%로 줄였다. 같은 학습에 울림·잡음까지 더하면 평균 균형 오류가 2.6%에서 7.7%로 올라, 증강의 이득이 일관되지는 않았다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전 B1은 알려진 생성기 5종을 모두 학습했을 때 Zeroth의 사람 음성을 0.3%, FLEURS의 사람 음성을 78.8% 오탐했다. 두 자료를 함께 학습한 결과를 제시했지만 세 번째 자료에서는 검증하지 않았다.</dd>
+            <dt>최종 변화</dt><dd>새 자료 X1에서 실제 음성과 합성 음성을 같은 문장·방으로 짝지어 일반화를 시험했다. 최종본은 울림·잡음 증강을 더했을 때 오경보와 미탐지가 각각 어떻게 바뀌는지도 보여 준다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>다른 화자들이 같은 문장을 같은 기기와 방에서 읽도록 한 뒤 화자별 오경보와 미탐지를 보고하면, 특정 목소리의 특성과 녹음 장소의 영향을 더 잘 구분할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/45931d25d491604a6265a5f1d5dfaee77144c9c0/submission/Team_JunYoungHur_202126881.html">이전 제출 10.29 (PR #9)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/fb7247a85ad0cbe07698ea9f50624be26121619f/submission/Team_JunYoungHur_202126881.html">최종 제출 12.11 (PR #42)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_JunYoungHur_202126881.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/fb7247a85ad0cbe07698ea9f50624be26121619f/submission/Team_JunYoungHur_202126881.html">최종 제출 12.11 (PR #42)</a></div></footer>
       </article>
 
       <article class="review" id="team-18" aria-labelledby="title-18">
@@ -332,13 +571,27 @@
           <div class="review-meta"><span>18팀</span><a href="submission/Team_%EB%B0%95%EC%A4%80%ED%98%95_202020733.html">발표 페이지 ↗</a></div>
           <h2 id="title-18">우리말, 다섯 지역 · 방언 식별과 표준어 변환</h2>
         </header>
-        <div class="finding"><h3>최종 결과</h3><p>표준어 변환의 비공개 시험 발화 3,058개에서 Whisper 인코더와 Conformer를 결합한 모델의 BLEU는 54.58이었다. 방언 식별은 10월에 측정한 지역별 F1의 평균 87.57점(100점 기준)을 최종본에 다시 실었다.</p></div>
+        
+        <section class="comparison" aria-label="주요 지표 비교">
+          <h3>주요 지표 비교</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="비공개 시험 발화의 방언→표준어 변환">
+            <table><caption>비공개 시험 발화의 방언→표준어 변환</caption>
+              <thead><tr><th scope="col">변환 방식</th><th scope="col">BLEU ↑</th><th scope="col">BLEURT ↑</th></tr></thead>
+              <tbody><tr><th scope="row">Whisper turbo 전사 그대로</th><td>49.08</td><td>0.7221</td></tr><tr><th scope="row">Whisper turbo + Transformer 추가 학습</th><td>51.70</td><td>0.7242</td></tr><tr><th scope="row">Whisper turbo + Qwen3-8B QLoRA</th><td>52.52</td><td>0.7293</td></tr><tr><th scope="row">Whisper + Conformer 전사·번역 공동 학습</th><td>54.40</td><td>0.7145</td></tr><tr><th scope="row">Whisper Encoder + Conformer</th><td>54.58</td><td>0.7120</td></tr></tbody>
+            </table>
+          </div>
+          <p class="basis">Hidden Test 3,058발화. BLEU는 0~100점의 말뭉치 단위 어절 일치도, BLEURT는 발화별 의미 유사도 점수의 평균이다. 최종 페이지에서 ‘표준어 변환’과 ‘Hidden Test’를 선택했을 때의 표를 옮겼다.</p>
+          <p class="source-table"><a href="submission/Team_%EB%B0%95%EC%A4%80%ED%98%95_202020733.html#/leaderboard">발표 원문 · Leaderboard · 표준어 변환 / Hidden Test</a></p>
+        </section>
         <div class="notes">
-          <section><h3>분석 및 평가</h3><p>지역 식별과 표준어 변환을 따로 채점해 어느 과제의 성능인지 분명하다. 단어 일치를 재는 BLEU와 의미 유사도 지표 BLEURT의 순위가 달라 두 지표만으로 원뜻을 얼마나 잘 보존했는지 단정하기 어렵다.</p></section>
-          <section><h3>중간 보고 대비 변화</h3><p>이전에는 Whisper 전사에 치환 규칙을 적용하고 문자 오류율로 표준어 변환을 평가했다. 최종본은 신경망 변환을 포함한 17개 방식을 같은 시험 음성에서 비교하고, BLEU와 BLEURT를 함께 제시했다.</p></section>
-          <section class="recommendation"><h3>추천 개선안</h3><p>지역별로 문장을 같은 수만큼 뽑아 모델명을 가린 채 방언 화자가 의미 보존과 자연스러움을 각각 판정하게 하면, 자동 지표가 놓치는 부정·수량·고유명사 오류를 확인할 수 있다.</p></section>
+          <section><h3>분석 및 평가</h3><p>Whisper 인코더와 Conformer의 BLEU가 높아도, Qwen3-8B로 후처리한 결과보다 BLEURT는 낮다. 원문과 같은 어절을 더 많이 맞혔다는 사실만으로 의미 보존이 더 낫다고 단정하기 어렵다.</p></section>
+          <section class="progress"><h3>중간 보고와 최종 변화</h3><dl>
+            <dt>중간 결과</dt><dd>이전 비공개 시험 3,058발화에서 치환 규칙을 쓴 변환 기준선의 문자 오류율은 17.87%였고, 별도 과제인 방언 식별 Macro F1은 87.48점(100점 기준)이었다.</dd>
+            <dt>최종 변화</dt><dd>최종본은 표준어 변환에 신경망 방식들을 추가하고 같은 비공개 시험 자료를 BLEU·BLEURT로 평가했다. 문자 오류율에서 BLEU로 바뀌었으므로 두 수치를 성능 증감으로 읽을 수 없다.</dd>
+          </dl></section>
+          <section class="recommendation"><h3>추천 개선안 요약</h3><p>지역별로 표본을 고르게 뽑아 모델명을 가리고 방언 화자에게 의미 보존과 자연스러움을 따로 평가하도록 한다. 특히 부정·수량·이름이 달라진 문장에서 두 자동 지표와 사람의 판단을 비교할 수 있다.</p></section>
         </div>
-        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/a781b2a26f22e90988a39d7c53c8e5449a798143/submission/Team_%EB%B0%95%EC%A4%80%ED%98%95_202020733.html">이전 제출 10.29 (PR #7)</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/2d87cff8ac163ebd99996e7e981ff78bda0619b9/submission/Team_%EB%B0%95%EC%A4%80%ED%98%95_202020733.html">최종 제출 12.11 (PR #35)</a></div></footer>
+        <footer class="sources"><h3>비교한 제출 원문</h3><div><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/334918a5a59f936ac69b48bc542f36b7b0db99d6/submission/Team_%EB%B0%95%EC%A4%80%ED%98%95_202020733.html">11.30 기준 공개본</a><a href="https://github.com/LSH-Ajou/Speech-Recognition-Challenge-2026/blob/2d87cff8ac163ebd99996e7e981ff78bda0619b9/submission/Team_%EB%B0%95%EC%A4%80%ED%98%95_202020733.html">최종 제출 12.11 (PR #35)</a></div></footer>
       </article>
       </div>
     </div>
