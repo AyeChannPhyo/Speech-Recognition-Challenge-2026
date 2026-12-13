@@ -39,7 +39,7 @@
     caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     thead{background:#eaf0e8}
     th{text-align:left;font-size:12px;color:#4c6155;font-weight:600;padding:14px 22px;border-bottom:1px solid var(--line)}
-    th:first-child{width:92px}th:nth-child(3){width:206px}th:last-child{width:160px;text-align:right}
+    th:first-child{width:92px}th:nth-child(3){width:206px}th:nth-last-child(-n+2){width:133px;text-align:right}
     td{padding:24px 22px;border-bottom:1px solid #e7ebe4;vertical-align:middle}
     tbody tr:last-child td{border-bottom:0}
     tbody tr:hover{background:#fafbf8}
@@ -64,8 +64,8 @@
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     [hidden]{display:none!important}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-    @media(max-width:900px){.wrap{width:calc(100% - 40px)}th:nth-child(3){width:152px}th:first-child{width:74px}th:last-child{width:139px}th,td{padding-left:16px;padding-right:16px}.description{font-size:11px}.project-title{font-size:16px}}
-    @media(max-width:640px){.wrap{width:calc(100% - 32px)}.header-inner{min-height:72px;gap:10px}.brand{font-size:13px;gap:9px}.brand small{font-size:9px}.brand-mark{width:30px;height:30px;font-size:10px}.repo-link{font-size:11px}.hero{padding:34px 0 26px;align-items:flex-start}.eyebrow{font-size:10px;margin-bottom:10px}.intro{font-size:13px}.project-total{flex-direction:column;align-items:flex-end;gap:7px;padding-top:3px}.project-total strong{font-size:36px}.project-total span{font-size:10px}.tools{display:block;padding:18px 0}.result-count{margin-top:12px}.directory{border-radius:6px}table,tbody,tr,td{display:block;width:100%}thead{display:none}tbody tr{position:relative;padding:20px 18px}td{border:0;padding:0}.team-cell{display:flex;align-items:baseline;gap:7px;margin:0 0 11px}.team-label{margin:0;font-size:10px}.team-number{font-size:17px}.project-title{font-size:17px}.description{font-size:12px;margin-top:8px}.members{font-size:12px;margin-top:13px;padding-right:120px;min-height:40px;display:flex;align-items:center;flex-wrap:wrap}.page-action{position:absolute;right:18px;bottom:20px;width:auto}.page-link{min-height:38px;padding:7px 10px;font-size:11px;gap:9px}tbody tr+tr{border-top:1px solid var(--line)}footer{flex-direction:column;gap:8px;padding-bottom:28px}.pending ul{display:block}.pending li+li{margin-top:8px}}
+    @media(max-width:900px){.wrap{width:calc(100% - 40px)}th:nth-child(3){width:152px}th:first-child{width:74px}th:nth-last-child(-n+2){width:111px}th,td{padding-left:16px;padding-right:16px}.description{font-size:11px}.project-title{font-size:16px}}
+    @media(max-width:640px){.wrap{width:calc(100% - 32px)}.header-inner{min-height:72px;gap:10px}.brand{font-size:13px;gap:9px}.brand small{font-size:9px}.brand-mark{width:30px;height:30px;font-size:10px}.repo-link{font-size:11px}.hero{padding:34px 0 26px;align-items:flex-start}.eyebrow{font-size:10px;margin-bottom:10px}.intro{font-size:13px}.project-total{flex-direction:column;align-items:flex-end;gap:7px;padding-top:3px}.project-total strong{font-size:36px}.project-total span{font-size:10px}.tools{display:block;padding:18px 0}.result-count{margin-top:12px}.directory{border-radius:6px}table,tbody,tr,td{display:block;width:100%}thead{display:none}tbody tr{position:relative;padding:20px 18px}td{border:0;padding:0}.team-cell{display:flex;align-items:baseline;gap:7px;margin:0 0 11px}.team-label{margin:0;font-size:10px}.team-number{font-size:17px}.project-title{font-size:17px}.description{font-size:12px;margin-top:8px}.members{font-size:12px;margin-top:13px;margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap}.page-action{position:static;display:inline-block;width:auto;margin:0 8px 0 0}.page-link{min-height:38px;padding:7px 10px;font-size:11px;gap:9px}tbody tr+tr{border-top:1px solid var(--line)}footer{flex-direction:column;gap:8px;padding-bottom:28px}.pending ul{display:block}.pending li+li{margin-top:8px}}
     @media(max-width:640px){.brand-mark{width:38px;height:38px}}
   </style>
 </head>
@@ -99,8 +99,8 @@
       </div>
       <div class="directory">
         <table>
-          <caption>팀별 프로젝트와 발표 페이지</caption>
-          <thead><tr><th scope="col">팀</th><th scope="col">프로젝트</th><th scope="col">팀원</th><th scope="col">발표 페이지</th></tr></thead>
+          <caption>팀별 프로젝트, 발표 페이지와 보고서 분석</caption>
+          <thead><tr><th scope="col">팀</th><th scope="col">프로젝트</th><th scope="col">팀원</th><th scope="col">발표 페이지</th><th scope="col">보고서 분석</th></tr></thead>
           <tbody id="project-list"></tbody>
         </table>
         <div id="empty-state" class="empty" hidden><strong>검색 결과가 없습니다.</strong>다른 팀 번호나 이름으로 검색해 주세요.</div>
@@ -119,6 +119,12 @@
     const normalize=value=>String(value).normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim();
     const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const sorted=[...projects].sort((a,b)=>(a.team??999)-(b.team??999));
+    const reviewedTeams = new Set([1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+    function reportLink(team) {
+      if (!reviewedTeams.has(team)) return '—';
+      const anchor = 'team-' + String(team).padStart(2, '0');
+      return `<a class="page-link" href="report-analysis.html#${anchor}" aria-label="${team}팀 보고서 분석 보기">분석 보기 <span aria-hidden="true">→</span></a>`;
+    }
     function render(){
       const query=normalize(search.value);
       const teamQuery=query.match(/^(?:team\s*)?0*(\d+)(?:\s*팀)?$/i);
@@ -129,7 +135,7 @@
         const text=normalize([project.title,project.description,...project.members.flatMap(member=>[member.name,member.id]),project.team==null?'개인 제출':`team ${project.team} ${project.team}팀`].join(' '));
         return terms.every(term=>text.includes(term));
       });
-      list.innerHTML=visible.map(project=>`<tr><td class="team-cell"><span class="team-label">${project.team==null?'개인 제출':'TEAM'}</span><span class="team-number">${project.team==null?'—':String(project.team).padStart(2,'0')}</span></td><td><h2 class="project-title">${escapeHtml(project.title)}</h2><p class="description">${escapeHtml(project.description)}</p></td><td class="members">${project.members.map(member=>`<span class="member">${escapeHtml(member.name)}</span>`).join('')}</td><td class="page-action"><a class="page-link" href="submission/${encodeURIComponent(project.filename)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(project.title)} 프로젝트 페이지 새 탭에서 열기">페이지 열기 <span aria-hidden="true">↗</span></a></td></tr>`).join('');
+      list.innerHTML=visible.map(project=>`<tr><td class="team-cell"><span class="team-label">${project.team==null?'개인 제출':'TEAM'}</span><span class="team-number">${project.team==null?'—':String(project.team).padStart(2,'0')}</span></td><td><h2 class="project-title">${escapeHtml(project.title)}</h2><p class="description">${escapeHtml(project.description)}</p></td><td class="members">${project.members.map(member=>`<span class="member">${escapeHtml(member.name)}</span>`).join('')}</td><td class="page-action"><a class="page-link" href="submission/${encodeURIComponent(project.filename)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(project.title)} 프로젝트 페이지 새 탭에서 열기">페이지 열기 <span aria-hidden="true">↗</span></a></td><td class="page-action">${reportLink(project.team)}</td></tr>`).join('');
       document.getElementById('empty-state').hidden=visible.length!==0;
       document.getElementById('result-count').textContent=query?`${visible.length}개 프로젝트 검색됨`:`전체 ${projects.length}개 프로젝트 · 팀 번호순`;
       clear.hidden=!query;
